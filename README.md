@@ -18,6 +18,8 @@ Opcja **Dekoduj CID karty SD z zapisu szesnastkowego** przyjmuje 32 cyfry z zewn
 ## Ochrona danych
 Test małych plików, IOPS oraz sonda wolnego miejsca tworzą oddzielne katalogi dla każdego uruchomienia. Polecenie `clean` sprawdza manifest, nazwy, rozmiary i pierwszy sektor plików pełnego testu przed ich usunięciem. Jeśli dane są uszkodzone lub nie rozpoznano plików, program może odmówić sprzątania. Wtedy zachowaj kopię i przenieś nierozpoznane pliki poza katalog `FlashTester`. Podkatalogi pozostawione przez wcześniejsze wersje nie są automatycznie kasowane. Ta ochrona nie zapobiega nadpisaniu danych przez wadliwy lub fałszywy kontroler.
 
+**Używaj aplikacji z rozwagą. Autor nie ponosi odpowiedzialności za szkody, utratę danych ani uszkodzenie sprzętu wynikające z używania aplikacji. Przed testem wykonaj kopię zapasową i dokładnie sprawdź, który dysk został wybrany.**
+
 ## Pomiar prędkości
 - Wybierz **Prędkość Flash** na woluminie (odczyt i zapis plików w wolnym miejscu) albo **Prędkość odczytu** na dysku fizycznym (tylko odczyt, uprawnienia administratora).
 - Wybierz próbkę 256 MiB, 1 GiB, 4 GiB lub 16 GiB albo wpisz rozmiar samodzielnie. Dostępne miejsce może ograniczyć rzeczywisty zakres. Oś X pokazuje pozycję w próbce, oś Y pokazuje MB/s. Zielony = odczyt, niebieski = zapis. Wynik dotyczy całej ścieżki I/O, w tym kontrolera i interfejsu. Nie potwierdza pojemności ani typu komórek.
@@ -50,6 +52,8 @@ Select the card as **Whole disk**, not by drive letter, and choose **Read CID**.
 ## Data safety
 
 Small-file, IOPS, and free-space probe runs use separate per-run folders. The `clean` command validates the manifest, filenames, sizes, and first sectors of full-test files before deleting them. If data are damaged or unrecognized files are present, cleanup may be refused. Back up the data and move unrecognized files outside the `FlashTester` folder before retrying. Folders left by older versions are not automatically deleted. These safeguards cannot prevent a faulty or counterfeit controller from overwriting data.
+
+**Use this application with care. The author accepts no responsibility for damage, data loss, or hardware failure resulting from use of the application. Back up your data and carefully verify the selected drive before testing.**
 
 ## Flash speed benchmark
 
