@@ -491,6 +491,153 @@ fn disk_details(path: &str, devinst: u32) -> io::Result<DiskInfo> {
     Ok(d)
 }
 
+fn parse_sffdisk_protocol(out: &[u8]) -> Result<&'static str, crate::cid::CidError> {
+    use crate::cid::CidError;
+    // sffdisk.h: USHORT Size, USHORT Reserved, GUID ProtocolGUID (Win32 byte order).
+    if out.len() != 20 || u16::from_le_bytes([out[0], out[1]]) != 20 {
+        return Err(CidError::InvalidProtocolResponse);
+    }
+    match out[4..] {
+        [0xa8, 0x36, 0x75, 0xad, 0x55, 0xd0, 0x40, 0x4c, 0xaa, 0x4d, 0x96, 0x31, 0x2d, 0xdb, 0x6b, 0x38] => Ok("SD"),
+        [0x3f, 0x4d, 0x27, 0x77, 0x65, 0x23, 0x91, 0x44, 0xa0, 0x30, 0x8b, 0xb4, 0x4a, 0xe6, 0x00, 0x97] => Ok("MMC"),
+        _ => Err(CidError::ProtocolMismatch),
+    }
+}
+
+fn cid_windows_error(err: io::Error) -> crate::cid::CidError {
+    use crate::cid::CidError;
+    match err.raw_os_error() {
+        Some(1 | 50 | 120) => CidError::UnsupportedDriver,
+        Some(2 | 3 | 21 | 55 | 1167) => CidError::DeviceChanged,
+        Some(5 | 1314) => CidError::AccessDenied,
+        code => CidError::Io(code),
+    }
+}
+
+fn sd_pnp_card(mut devinst: u32) -> Option<super::CardInfo> {
+    for _ in 0..8 {
+        let instance = cm_id(devinst).to_ascii_uppercase();
+        if instance.starts_with(r"SD\") {
+            let mut ids = [0u16; 2048];
+            let mut size = size_of_val(&ids) as u32;
+            let mut ty = 0;
+            let result = unsafe { di::CM_Get_DevNode_Registry_PropertyW(devinst, di::CM_DRP_HARDWAREID, &mut ty, ids.as_mut_ptr().cast(), &mut size, 0) };
+            if result != di::CR_SUCCESS || ty != windows_sys::Win32::System::Registry::REG_MULTI_SZ || size % 2 != 0 {
+                return None;
+            }
+            let ids = multi_sz(ids.get(..(size as usize / 2))?);
+            let mut cards = ids.iter().filter_map(|s| crate::cid::sd_hardware_id(s));
+            let first = cards.next()?;
+            // Do not choose arbitrarily if SFF IDs for this devnode disagree.
+            return cards.all(|c| (c.mid, &c.oem, &c.name) == (first.mid, &first.oem, &first.name)).then_some(first);
+        }
+        if instance.is_empty() || instance.starts_with(r"USB\") || instance.starts_with(r"USBSTOR\") {
+            break;
+        }
+        devinst = cm_parent(devinst)?;
+    }
+    None
+}
+
+fn sffdisk_protocol(disk: &DiskInfo, disk_no: u32) -> Result<&'static str, crate::cid::CidError> {
+    use crate::cid::CidError;
+    const IOCTL_SFFDISK_QUERY_DEVICE_PROTOCOL: u32 = 0x0007_1e80; // sffdisk.h: METHOD_BUFFERED, FILE_ANY_ACCESS
+    let mut error = CidError::NoVolume;
+    for volume in &disk.volumes {
+        // Microsoft documents this IOCTL on volume handles, not PhysicalDrive.
+        let path = volume.guid.trim_end_matches('\\');
+        let Some(guid) = path.strip_prefix(r"\\?\Volume{").and_then(|s| s.strip_suffix('}')) else { continue };
+        if guid.len() != 36 || !guid.bytes().enumerate().all(|(i, b)| if matches!(i, 8 | 13 | 18 | 23) { b == b'-' } else { b.is_ascii_hexdigit() }) {
+            continue;
+        }
+        let attempt = || {
+            let f = open_dev(path, 0).map_err(cid_windows_error)?;
+            let mut ext = [0u8; 32];
+            let got = ioctl(&f, IOCTL_VOLUME_GET_VOLUME_DISK_EXTENTS, &[], &mut ext).map_err(cid_windows_error)?;
+            if got != ext.len() || u32_at(&ext, 0) != 1 || u32_at(&ext, 8) != disk_no {
+                return Err(CidError::DeviceChanged);
+            }
+            let mut proto = [0u8; 20];
+            proto[..2].copy_from_slice(&20u16.to_le_bytes());
+            let got = ioctl(&f, IOCTL_SFFDISK_QUERY_DEVICE_PROTOCOL, &[], &mut proto).map_err(cid_windows_error)?;
+            parse_sffdisk_protocol(proto.get(..got).ok_or(CidError::InvalidProtocolResponse)?)
+        };
+        match attempt() {
+            Ok(protocol) => return Ok(protocol),
+            Err(e @ (CidError::DeviceChanged | CidError::ProtocolMismatch | CidError::InvalidProtocolResponse)) => return Err(e),
+            Err(e) => error = e,
+        }
+    }
+    Err(error)
+}
+
+pub(crate) fn read_native_cid(disk: &DiskInfo) -> Result<crate::cid::CidRead, crate::cid::CidError> {
+    use crate::cid::{CidError, CidRead, CidSource};
+    if !matches!(disk.bus.as_str(), "SD" | "MMC") {
+        return Err(CidError::UnsupportedBus);
+    }
+    let disk_no = disk.id.parse::<u32>().map_err(|_| CidError::DeviceChanged)?;
+    if disk.instance_id.is_empty() || disk.path != format!(r"\\.\PhysicalDrive{disk_no}") {
+        return Err(CidError::DeviceChanged);
+    }
+    let (path, devinst) = interfaces(&GUID_DEVINTERFACE_DISK, Some(&disk.instance_id)).into_iter()
+        .find(|(_, d)| cm_id(*d).eq_ignore_ascii_case(&disk.instance_id)).ok_or(CidError::DeviceChanged)?;
+    let f = open_dev(&path, 0).map_err(cid_windows_error)?;
+    let verify = || {
+        let mut num = [0u8; 12];
+        if ioctl(&f, IOCTL_STORAGE_GET_DEVICE_NUMBER, &[], &mut num).map_err(cid_windows_error)? != num.len()
+            || u32_at(&num, 4) != disk_no || !cm_id(devinst).eq_ignore_ascii_case(&disk.instance_id)
+        {
+            return Err(CidError::DeviceChanged);
+        }
+        let mut desc = [0u8; 1024];
+        let n = ioctl(&f, IOCTL_STORAGE_QUERY_PROPERTY, &[0; 12], &mut desc).map_err(cid_windows_error)?;
+        let desc = desc.get(..n).ok_or(CidError::InvalidProtocolResponse)?;
+        let bus = protected_disk_bus(desc).map_err(|_| CidError::InvalidProtocolResponse)?;
+        if disk.bus != bus_name(bus) || disk.serial != cstr_at(desc, u32_at(desc, 24) as usize) {
+            return Err(CidError::DeviceChanged);
+        }
+        if disk.size != 0 {
+            let mut geometry = [0u8; 256];
+            let got = ioctl(&f, IOCTL_DISK_GET_DRIVE_GEOMETRY_EX, &[], &mut geometry).map_err(cid_windows_error)?;
+            if got < 32 || u64_at(&geometry, 24) != disk.size {
+                return Err(CidError::DeviceChanged);
+            }
+        }
+        Ok(())
+    };
+    verify()?;
+    let reason = match sffdisk_protocol(disk, disk_no) {
+        Ok(protocol) if protocol == disk.bus => CidError::RawUnavailable,
+        Ok(_) | Err(CidError::ProtocolMismatch) => return Err(CidError::ProtocolMismatch),
+        Err(CidError::DeviceChanged) => return Err(CidError::DeviceChanged),
+        Err(e) => e,
+    };
+    // No DEVICE_COMMAND: sffdisk.h requires FILE_WRITE_ACCESS. The command
+    // envelope documents ordinary data transfers, but supplies no R2 payload
+    // contract; the separate kernel SD request's four response words do not
+    // establish a user-mode layout. SD CMD10 also requires the assigned RCA
+    // in native standby state; never deselect/reset a mounted card to get it.
+    let partial = if disk.bus == "SD" { sd_pnp_card(devinst) } else { None };
+    verify()?;
+    partial.map(|card| CidRead::Partial { card, source: CidSource::WindowsSdPnp, reason, raw: None }).ok_or(reason)
+}
+
+#[test]
+fn native_cid_protocol_requires_the_exact_sffdisk_reply() {
+    use crate::cid::CidError;
+    let mut sd = [20, 0, 0, 0, 0xa8, 0x36, 0x75, 0xad, 0x55, 0xd0, 0x40, 0x4c, 0xaa, 0x4d, 0x96, 0x31, 0x2d, 0xdb, 0x6b, 0x38];
+    let mmc = [20, 0, 0, 0, 0x3f, 0x4d, 0x27, 0x77, 0x65, 0x23, 0x91, 0x44, 0xa0, 0x30, 0x8b, 0xb4, 0x4a, 0xe6, 0x00, 0x97];
+    assert_eq!(parse_sffdisk_protocol(&sd), Ok("SD"));
+    assert_eq!(parse_sffdisk_protocol(&mmc), Ok("MMC"));
+    assert_eq!(parse_sffdisk_protocol(&sd[..19]), Err(CidError::InvalidProtocolResponse));
+    sd[0] = 4;
+    assert_eq!(parse_sffdisk_protocol(&sd), Err(CidError::InvalidProtocolResponse));
+    sd[0] = 20;
+    sd[19] = 0;
+    assert_eq!(parse_sffdisk_protocol(&sd), Err(CidError::ProtocolMismatch));
+}
+
 /// All disks with volumes and protection status.
 pub fn list_disks() -> Vec<DiskInfo> {
     let vols = list_volumes();
@@ -847,11 +994,13 @@ pub fn open_file(p: &Path) -> io::Result<()> {
     }).join().unwrap_or_else(|_| Err(io::Error::other("The Windows shell launcher stopped unexpectedly")))
 }
 
-/// Relaunch this exe elevated with the same arguments (UAC prompt).
-pub fn relaunch_elevated(args: &str) -> bool {
+/// Relaunch this GUI elevated with its active language (UAC prompt).
+pub(crate) fn relaunch_elevated(language: crate::l10n::Locale) -> bool {
     use windows_sys::Win32::UI::Shell::ShellExecuteW;
     let exe = std::env::current_exe().map(|p| p.to_string_lossy().to_string()).unwrap_or_default();
-    let (verb, file, params) = (wide("runas"), wide(&exe), wide(args));
+    // ShellExecuteW takes a parameter string, but every token here is fixed by the enum.
+    let params = wide(&super::gui_relaunch_args(language).join(" "));
+    let (verb, file) = (wide("runas"), wide(&exe));
     let r = unsafe { ShellExecuteW(std::ptr::null_mut(), verb.as_ptr(), file.as_ptr(), params.as_ptr(), std::ptr::null(), 1) };
     r as isize > 32
 }

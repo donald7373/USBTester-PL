@@ -145,8 +145,7 @@ pub fn run_iops(open: &(dyn Fn(bool) -> io::Result<File> + Sync), span: u64, wri
 /// Create (sequentially, unbuffered) a test file of `len` bytes for file-mode IOPS.
 pub fn make_iops_file(path: &Path, len: u64, ctx: &Ctx) -> io::Result<()> {
     crate::dev::no_link(path)?;
-    // Never write through an existing name: it could be a hard link to another file.
-    let _ = std::fs::remove_file(path);
+    // create_new refuses collisions without unlinking existing files.
     let want = crate::platform::fs_id_path(path.parent().unwrap_or(path))?;
     let f = direct(OpenOptions::new().write(true).create_new(true), false).open(path)?;
     if crate::platform::fs_id(&f)? != want {
@@ -174,6 +173,8 @@ pub fn open_unbuffered(path: &Path, write: bool) -> io::Result<File> {
 
 #[derive(Serialize, Deserialize, Clone, Debug, Default)]
 pub struct SmallFilesResult {
+    #[serde(default)]
+    pub interrupted: bool,
     pub files: u64,
     pub bytes: u64,
     pub create_per_s: f64,
@@ -190,14 +191,16 @@ pub struct SmallFilesResult {
 
 impl SmallFilesResult {
     pub fn ok(&self) -> bool {
-        self.bad_content == 0 && self.missing == 0 && self.leftovers == 0 && self.errors.is_empty()
+        !self.interrupted && self.bad_content == 0 && self.missing == 0 && self.leftovers == 0 && self.errors.is_empty()
     }
     pub fn summary_lines(&self) -> Vec<String> {
         let mut v = vec![
             format!("Small files: {} files ({}) created at {:.0} files/s", self.files, size(self.bytes), self.create_per_s),
             format!("Renamed at {:.0} files/s, deleted at {:.0} files/s, verified {} files at {:.0} files/s", self.rename_per_s, self.delete_per_s, self.verified, self.verify_per_s),
         ];
-        if self.ok() {
+        if self.interrupted {
+            v.push("Cancelled: verification incomplete.".into());
+        } else if self.ok() {
             v.push("File names and contents match. Deleted files and old names are gone.".into());
         } else {
             v.push(format!("Incorrect contents: {} files. Missing: {}. Left after deletion or renaming: {}.", self.bad_content, self.missing, self.leftovers));
@@ -228,7 +231,7 @@ pub fn run_small_files(dir: &Path, count: u64, ctx: &Ctx) -> SmallFilesResult {
     let mut r = SmallFilesResult::default();
     let tag = new_tag();
     let pat = Pattern::Seeded { tag };
-    if let Err(e) = crate::fulltest::remove_data_dir(dir).and_then(|_| crate::fulltest::make_dir(dir)) {
+    if let Err(e) = crate::fulltest::create_exclusive(dir) {
         r.errors.push(format!("cannot create {}: {e}", dir.display()));
         return r;
     }
@@ -239,9 +242,7 @@ pub fn run_small_files(dir: &Path, count: u64, ctx: &Ctx) -> SmallFilesResult {
     ctx.phase("Creating small files", count);
     let t = Instant::now();
     for i in 0..count {
-        if ctx.cancelled() {
-            return r;
-        }
+        if ctx.cancelled() { r.interrupted = true; return r; }
         let data = content(pat, i, file_size(tag, i));
         if let Err(e) = std::fs::write(name(i, false), &data) {
             r.errors.push(format!("create f{i:06}: {e}"));
@@ -253,10 +254,11 @@ pub fn run_small_files(dir: &Path, count: u64, ctx: &Ctx) -> SmallFilesResult {
     }
     r.create_per_s = count as f64 / t.elapsed().as_secs_f64();
 
-    ctx.phase("Renaming", count / 2);
+    ctx.phase("Renaming", count.div_ceil(2));
     let t = Instant::now();
     let mut n = 0;
     for i in (0..count).filter(|&i| renamed(i)) {
+        if ctx.cancelled() { r.interrupted = true; return r; }
         if let Err(e) = std::fs::rename(name(i, false), name(i, true)) {
             r.errors.push(format!("rename f{i:06}: {e}"));
         }
@@ -265,10 +267,11 @@ pub fn run_small_files(dir: &Path, count: u64, ctx: &Ctx) -> SmallFilesResult {
     }
     r.rename_per_s = n as f64 / t.elapsed().as_secs_f64();
 
-    ctx.phase("Deleting", count / 4);
+    ctx.phase("Deleting", count.saturating_sub(1).div_ceil(4));
     let t = Instant::now();
     let mut n = 0;
     for i in (0..count).filter(|&i| deleted(i)) {
+        if ctx.cancelled() { r.interrupted = true; return r; }
         if let Err(e) = std::fs::remove_file(name(i, renamed(i))) {
             r.errors.push(format!("delete f{i:06}: {e}"));
         }
@@ -282,9 +285,11 @@ pub fn run_small_files(dir: &Path, count: u64, ctx: &Ctx) -> SmallFilesResult {
     let mut buf = AlignedBuf::new(64 * 1024 + 4096);
     let listed: std::collections::HashSet<String> = std::fs::read_dir(dir).map(|d| d.flatten().map(|e| e.file_name().to_string_lossy().to_string()).collect()).unwrap_or_default();
     for i in 0..count {
+        if ctx.cancelled() { r.interrupted = true; return r; }
         let fname = |ren| name(i, ren).file_name().unwrap().to_string_lossy().to_string();
         if deleted(i) {
             r.leftovers += listed.contains(&fname(renamed(i))) as u64;
+            ctx.progress(i + 1);
             continue;
         }
         if renamed(i) && listed.contains(&fname(false)) {

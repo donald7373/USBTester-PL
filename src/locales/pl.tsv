@@ -1,0 +1,688 @@
+, then a 	, a potem 
+0 errors	0 błędów
+0 means repeat until an error or cancellation	0 oznacza powtarzanie do błędu lub anulowania
+Administrator	Administrator
+After restarting, select the drive and operation again.	Po ponownym uruchomieniu wybierz nośnik i operację od nowa.
+All data will be destroyed on disk	Wszystkie dane zostaną usunięte z dysku
+Back to menu	Wróć do menu
+Back up your files first. A fake drive can overwrite them during this test.	Najpierw zrób kopię plików. Fałszywy nośnik może je nadpisać.
+Backup and restore	Kopie zapasowe
+Backup file (on another disk)	Plik kopii (na innym dysku)
+Block map	Mapa bloków
+Cancel	Anuluj
+Cancelled.	Anulowano.
+Cancelling…	Anulowanie…
+Capacity and data loss	Pojemność i utrata danych
+Capacity, cache, speed and stalls in about 10 minutes	Pojemność, bufor, prędkość i przestoje w około 10 minut
+Card	Karta
+Check a FlashTester ZIP backup, restore it into a new folder on this volume, then check the restored files. Existing folders are refused.	Sprawdź kopię ZIP i przywróć ją do nowego folderu na woluminie. Istniejące foldery nie są nadpisywane.
+Check a FlashTester disk image, overwrite this disk with it, then read it back to verify. Keep the .img.json manifest alongside the image. On Linux and FreeBSD, unmount the destination first.	Sprawdź obraz dysku, nadpisz nim dysk docelowy i zweryfikuj odczytem. Plik .img.json musi leżeć obok obrazu. W Linux i FreeBSD odmontuj cel.
+Check capacity	Sprawdź pojemność
+Check data	Sprawdź dane
+Check flushed data	Sprawdź zapisane dane
+Check for false capacity by writing small blocks across the disk. Estimates usable space. Erases the partition table and can overwrite files.	Oszacuj rzeczywistą pojemność, zapisując próbki na całym dysku. Test usuwa tablicę partycji i może nadpisać pliki.
+Check for false capacity using small blocks in free space. Needs administrator rights. On a fake drive, writes can overwrite existing files.	Sprawdź pojemność próbkami w wolnym miejscu. Potrzebne są uprawnienia administratora. Fałszywy nośnik może nadpisać pliki.
+Check for false capacity using small blocks in free space. Needs root access. On a fake drive, writes can overwrite existing files.	Sprawdź pojemność próbkami w wolnym miejscu. Potrzebne są uprawnienia roota. Fałszywy nośnik może nadpisać pliki.
+Check saved test data	Sprawdź dane testowe
+Check test data	Sprawdź dane testowe
+Choose another drive	Wybierz inny nośnik
+Choose drive details, a backup operation or a test.	Wybierz informacje, kopię zapasową lub test.
+Clears the device cache before reading the test data back.	Czyści pamięć podręczną urządzenia przed odczytem.
+Confirm data erasure above to start.	Przed rozpoczęciem potwierdź usunięcie danych.
+Connection	Połączenie
+Controller / hint	Kontroler / wskazówka
+Controller and Flash	Kontroler i Flash
+Controller hints do not confirm the controller or NAND inside the drive.	Wskazówki nie potwierdzają modelu kontrolera ani układu pamięci w środku nośnika.
+Copy details	Kopiuj informacje
+Create backup	Utwórz kopię
+Create, rename and delete small files, then check their names and contents. Reports errors and files per second.	Tworzy, zmienia nazwy i usuwa małe pliki oraz sprawdza ich zawartość. Raportuje błędy i liczbę plików na sekundę.
+Deep scan	Skan dokładny
+Destructive	Kasowanie danych
+Device	Urządzenie
+Device ID	Identyfikator urządzenia
+Device path	Ścieżka urządzenia
+Diagnostics • ERASES	Diagnostyka • KASUJE
+Disk image backup	Kopia obrazu dysku
+Disk image restore	Przywracanie obrazu dysku
+Done	Zakończono
+Drive selection locked during test	Wybór nośnika zablokowany podczas testu
+Drives	Nośniki
+Erase all data on	Usuń wszystkie dane z nośnika
+Erase and start — disk	Wymaż i rozpocznij — dysk
+Erase the whole disk, then check sampled capacity, write-cache behavior, speed, stalls and SMART. Usually 3 minutes on USB 2, 10 on USB/SD or SATA, 15 on NVMe. A full test is still needed to check every byte.	Wymaż cały dysk, a potem sprawdź próbki pojemności, bufor zapisu, prędkość, przestoje i SMART. Wszystkie bajty sprawdzi dopiero pełny test.
+Erases	Kasuje
+Estimate the usable capacity, then create and format a partition of that size. Erases all files and partitions.	Oszacuj pojemność użytkową oraz utwórz i sformatuj partycję. Usuwa wszystkie pliki i partycje.
+Estimated time left	Pozostały czas
+File backup	Kopia plików
+File mode	Tryb plikowy
+File restore	Przywracanie plików
+File system	System plików
+Files	Pliki
+Final block map	Końcowa mapa bloków
+Firmware	Oprogramowanie układowe
+Fix needs a whole disk.	Formatowanie wymaga całego dysku.
+Flash ID from descriptor (unconfirmed)	Flash ID z opisu (niepotwierdzony)
+Flash memory type	Typ pamięci Flash
+Flash speed	Prędkość Flash
+Flash speed test	Pomiar prędkości Flash
+Follow the steps above to continue the test	Wykonaj powyższe kroki, aby kontynuować test
+For a new drive, select its volume and run a 	Na nowym nośniku wybierz wolumin i wykonaj 
+Formatting	Formatowanie
+Full chip model or Flash ID in HEX	Pełny model kości lub Flash ID w HEX
+Full test	Pełny test
+Hide serial numbers	Ukryj numery seryjne
+Hide serial numbers in saved reports	Ukrywaj numery seryjne w raportach
+Identity reported by the operating system. Capacity has not been verified.	Tożsamość zgłaszana przez system. Pojemność nie została zweryfikowana.
+Information	Informacje
+Language not saved	Nie zapisano języka
+Leave blank for 1 GiB. Examples: 4G, 500M	Puste pole = 1 GiB. Przykłady: 4G, 500M
+Leave blank for a short 256 MiB check. Examples: 1G, 500M	Puste pole = 256 MiB. Przykłady: 1G, 500M
+Leave blank to read the whole disk. Examples: 4G, 500M	Puste pole = cały dysk. Przykłady: 4G, 500M
+Leave blank to test all available space. Examples: 8G, 500M	Puste pole = całe dostępne miejsce. Przykłady: 8G, 500M
+Log	Dziennik
+Measure random 4 KiB reads at queue depths 1 and 32. File mode also measures writes. Takes about 40 seconds.	Zmierz losowe odczyty 4 KiB przy kolejce 1 i 32. Tryb plikowy mierzy też zapis. Trwa około 40 sekund.
+Measure write and read speed using temporary test files. The chart shows speed by position. This does not verify capacity.	Zmierz prędkość zapisu i odczytu na plikach tymczasowych. Wykres pokazuje prędkość w kolejnych częściach próbki. To nie jest test pojemności.
+Measured range	Zmierzony zakres
+Model from descriptor (unconfirmed)	Model z opisu (niepotwierdzony)
+Most important	Najważniejsze
+New folder on the selected volume	Nowy folder na wybranym woluminie
+Next step	Następny krok
+No SMART data from this drive.	Nośnik nie udostępnia SMART.
+No drives found. Plug one in and press Refresh.	Brak nośników. Podłącz urządzenie i odśwież listę.
+No errors	Brak błędów
+No test data is written to the drive.	Na nośniku nie są zapisywane dane testowe.
+Not reported	Brak danych
+Offline lookup: nfiop/nanddb, mithro/spiflash and FlashTester. USB VID/PID is not a Flash ID. Manual results are not saved to reports.	Wyszukiwanie offline: nfiop/nanddb, mithro/spiflash i FlashTester. VID/PID USB to nie Flash ID. Wynik ręczny nie trafia do raportu.
+Open file	Otwórz plik
+Open folder	Otwórz folder
+Operation details	Szczegóły operacji
+Other programs can affect the result and may respond more slowly during the check. You can cancel at any time.	Inne programy mogą wpływać na wynik i działać wolniej w trakcie testu. Możesz anulować w dowolnym momencie.
+Overwrites the destination disk.	Nadpisuje dysk docelowy.
+Partial measurements — benchmark did not complete.	Częściowe pomiary — test prędkości nie został ukończony.
+Passes	Przebiegi
+Phase	Etap
+Position (GB)	Pozycja (GB)
+Protected drive (read only)	Dysk chroniony (tylko odczyt)
+Pull the drive out	Odłącz nośnik
+Pull-the-plug test	Test odłączenia nośnika
+Quick capacity check	Szybki test pojemności
+Quick diagnostics needs a whole disk.	Szybka diagnostyka wymaga całego dysku.
+Random 4 KiB speed	Losowy odczyt i zapis 4 KiB
+Raw mode	Dostęp bezpośredni
+Read	Odczyt
+Read again	Odczytaj ponownie
+Read and check data saved by an earlier test. Does not write to the drive.	Sprawdź dane z poprzedniego testu bez zapisu.
+Read checks	Testy odczytu
+Read checks do not write test data. They cannot confirm usable capacity.	Testy odczytu nie zapisują danych ani nie potwierdzają pojemności.
+Read only	Tylko odczyt
+Read speed	Prędkość odczytu
+Read the device identity reported by the operating system.	Wyświetla dane urządzenia zgłaszane przez system.
+Read the start of the disk and graph the speed. Does not write to the disk or verify its capacity.	Zmierz i wyświetl prędkość odczytu początku dysku. Bez zapisu i weryfikacji pojemności.
+Read-only scan. Blocks taking 250 ms or longer are reread and compared. Close apps writing to the drive.	Tylko odczyt. Bloki od 250 ms są ponownie czytane i porównywane. Zamknij programy zapisujące dane.
+Reading SMART data…	Odczyt danych SMART…
+Reading SMART requires elevated rights.	Odczyt SMART wymaga podwyższonych uprawnień.
+Reads and writes one test file in free space.	Zapisuje i odczytuje plik testowy w wolnym miejscu.
+Reads and writes temporary files in free space. Back up files first if the drive may be counterfeit.	Zapisuje i odczytuje pliki tymczasowe w wolnym miejscu. Jeśli nośnik może być fałszywy, najpierw zrób kopię danych.
+Reads data without writing to the disk.	Test odczytu nie zapisuje danych na dysku.
+Reads every sector; stores the image on another disk.	Odczytuje sektory i zapisuje obraz na innym dysku.
+Reads files into a ZIP archive on another disk.	Zapisuje pliki do ZIP na innym dysku.
+Reads the selected source and saves a new backup on another disk.	Czyta źródło i zapisuje nową kopię na innym dysku.
+Real vs claimed capacity	Rzeczywista i deklarowana pojemność
+Reconnect	Podłącz ponownie
+Reconnect the drive before checking data	Podłącz nośnik ponownie przed sprawdzeniem danych
+Refresh	Odśwież
+Refresh details	Odśwież informacje
+Reliability	Niezawodność
+Repeat the write and read-back test with new data each time. Stops at an error, the pass limit, or when you cancel.	Powtarza zapis i odczyt nowych danych do błędu, limitu przebiegów lub anulowania.
+Repeated write test	Powtarzany test zapisu
+Reported capacity	Deklarowana pojemność
+Resize and format	Zmień rozmiar i formatuj
+Restart with elevated rights	Uruchom z podwyższonymi uprawnieniami
+Restore backup	Przywróć kopię
+Restore files	Przywróć pliki
+Restored files	Przywrócone pliki
+Restores files into a new folder.	Przywraca pliki do nowego folderu.
+Restores into a new folder. Existing files are never overwritten.	Przywraca do nowego folderu, bez nadpisywania plików.
+Root	Root
+Run again	Powtórz test
+Run full test again	Powtórz pełny test
+Running at USB 2 speed or slower	Połączenie USB 2 lub wolniejsze
+Save backup as (on another disk)	Zapisz kopię jako (na innym dysku)
+Save detailed report	Zapisz raport szczegółowy
+Save every sector in a disk image, including partitions, boot records and unused space. Needs as much space as the whole source disk. Close programs using the drive; on Linux and FreeBSD, unmount it first.	Zapisz obraz wszystkich sektorów, łącznie z partycjami i pustym miejscem. Potrzeba tyle miejsca, ile ma źródło. Zamknij programy używające dysku, a w Linux i FreeBSD odmontuj go.
+Save evidence sheet	Zapisz kartę wyników
+Save files and folders in one ZIP archive, then check their checksums. Keeps file contents and modification times. Store the backup on another disk.	Zapisz pliki i foldery w archiwum ZIP i sprawdź ich sumy kontrolne. Zawartość i daty modyfikacji zostaną zachowane. Zapisz kopię na innym dysku.
+Save report	Zapisz raport
+Save summary	Zapisz podsumowanie
+Saved	Zapisano
+Scan size	Rozmiar skanu
+Sector size	Rozmiar sektora
+Select Whole disk under a drive. Write tests erase data and need elevated rights.	Wybierz Cały dysk pod nazwą nośnika. Testy zapisu usuwają dane i wymagają podwyższonych uprawnień.
+Select a drive first.	Najpierw wybierz nośnik.
+Select a drive letter, such as E:. A fake drive can overwrite existing files during the test.	Wybierz literę, np. E:. Podczas testu fałszywy nośnik może nadpisać pliki.
+Select a drive to test	Wybierz nośnik do testu
+Select a mounted volume, such as /media/stick. A fake drive can overwrite existing files during the test.	Wybierz zamontowany wolumin. Podczas testu fałszywy nośnik może nadpisać pliki.
+Select a read check or test first.	Najpierw wybierz test odczytu lub inny test.
+Select a volume in the drive list for a file-level ZIP backup instead.	Wybierz wolumin z listy, aby utworzyć kopię plikową ZIP.
+Select a volume to test its free space, or a whole disk to test across all partitions.	Wybierz wolumin, aby przetestować wolne miejsce, albo cały dysk, by objąć wszystkie partycje.
+Select the whole disk in the drive list for a byte-for-byte image instead.	Wybierz cały dysk z listy, aby utworzyć pełny obraz.
+Sequential read	Odczyt sekwencyjny
+Serial number	Numer seryjny
+Size limit	Limit rozmiaru
+Small files	Małe pliki
+Speed	Prędkość
+Speed by position	Prędkość względem pozycji
+Start diagnostics	Rozpocznij diagnostykę
+Start full test	Rozpocznij pełny test
+Start pull-the-plug test	Rozpocznij test odłączenia
+Start random I/O test	Rozpocznij test losowy
+Start repeated test	Rozpocznij powtarzanie
+Start scan	Rozpocznij skan
+Start small file test	Rozpocznij test małych plików
+Start speed test	Rozpocznij pomiar
+Temp	Temp.
+Test size	Rozmiar próbki
+Tests across the whole disk	Sprawdza cały dysk
+Tests free space only	Sprawdza tylko wolne miejsce
+Tests free space. A fake drive can overwrite existing files.	Sprawdza wolne miejsce. Fałszywy nośnik może nadpisać pliki.
+The drive reports none of the usual counters.	Nośnik nie udostępnia standardowych liczników.
+The selected disk changed; refresh and confirm again.	Wybrany dysk się zmienił. Odśwież i potwierdź ponownie.
+The selected source was not tested for capacity.	Test nie sprawdza pojemności nośnika.
+The test crashed.	Test zakończył się awarią.
+This operation is not available for this drive.	Ta operacja jest niedostępna na tym nośniku.
+This operation needs elevated rights	Ta operacja wymaga podwyższonych uprawnień
+This removes all files and partitions. It cannot be undone.	Usuwa wszystkie pliki i partycje. Tej operacji nie można cofnąć.
+USB connection	Połączenie USB
+USB device	Urządzenie USB
+Unknown	Nieznany
+Unplug	Odłącz
+Unplug the drive while it writes test data. After reconnecting, check whether the data confirmed as saved is still there.	Odłącz dysk podczas zapisu testowego. Po podłączeniu program sprawdzi dane zapisane przed odłączeniem.
+Verified	Sprawdzono
+Verifying	Weryfikacja
+Verifying (read-back)	Weryfikacja (odczyt)
+Volume	Wolumin
+Volume: file mode	Wolumin: tryb plikowy
+Waiting	Oczekiwanie
+Waiting for speed samples…	Oczekiwanie na próbki prędkości…
+Whole disk	Cały dysk
+Whole disk: raw mode	Cały dysk: dostęp bezpośredni
+Whole-disk access. Write tests erase data.	Dostęp do całego dysku. Testy zapisu kasują dane.
+Whole-disk tests need elevated rights	Testy całego dysku wymagają podwyższonych uprawnień
+Write	Zapis
+Write protection	Ochrona przed zapisem
+Write test data across the whole disk, then read it back and check for errors. Erases all files and partitions.	Zapisz i sprawdź dane testowe na całym dysku. Usuwa wszystkie pliki i partycje.
+Write test data into free space, then read it back and check for errors. Stops early if later writes overwrite earlier data. A fake drive can also overwrite your files.	Zapisz dane testowe w wolnym miejscu i sprawdź je przy odczycie. Test zatrzyma się po wykryciu nadpisania. Fałszywy nośnik może też nadpisać twoje pliki.
+Writes and file tests are blocked.	Zapis i testy plikowe są zablokowane.
+Writing	Zapis
+Written	Zapisano
+full test	pełny test
+quick capacity check	szybki test pojemności
+Verdict	Wynik
+Target	Cel
+Note	Uwaga
+Refused	Odmowa
+OK	OK
+FAKE	PODRÓBKA
+DEFECTIVE	WADLIWY
+READ-ONLY	TYLKO ODCZYT
+UNRELIABLE	NIESTABILNY
+DONE	ZAKOŃCZONO
+CANCELLED	ANULOWANO
+REFUSED	ODMOWA
+ERROR	BŁĄD
+bench	test prędkości
+scan	skan odczytu
+probe	próba pojemności
+verify	weryfikacja
+full	pełny test
+test	pełny test
+endurance	próba trwałości
+diagnose	diagnostyka
+info	identyfikacja nośnika
+iops	losowe operacje wejścia/wyjścia
+small-files	test małych plików
+plug-pull	próba odłączenia
+fix	zmiana rozmiaru i formatowanie
+backup	kopia zapasowa
+restore	przywracanie
+The drive reports no vendor or product name.	Nośnik nie zgłasza nazwy producenta ani produktu.
+Quick diagnostics:	Szybka diagnostyka:
+Phase                       Time     Median ms   p99 ms   Worst ms	Etap                        Czas     Mediana ms  p99 ms   Maks. ms
+Loop  Read MB/s  Lost sectors  Result	Cykl  Odczyt MB/s  Utracone sektory  Wynik
+Pass  Written     Write MB/s  Read MB/s  Lost sectors  Result	Przebieg  Zapisano  Zapis MB/s  Odczyt MB/s  Utracone sektory  Wynik
+Kind   QD   IOPS     MB/s   p50 ms  p99 ms  max ms	Rodzaj QD   IOPS     MB/s   p50 ms  p99 ms  maks. ms
+Events:	Zdarzenia:
+Identity changed after reconnecting:	Identyfikacja nośnika zmieniła się po ponownym podłączeniu:
+Warnings:	Ostrzeżenia:
+@Finished {0} ({1})	Zakończono {0} ({1})
+@Drive's own counters (SMART via {0}):	Liczniki nośnika (SMART przez {0}):
+@Temperature {0} C	Temperatura {0} C
+@... {0} more in the JSON/HTML report	… pozostałe wpisy w raporcie JSON/HTML: {0}
+@Random 4K I/O ({0} span):	Losowe operacje wejścia/wyjścia 4 KiB (zakres {0}):
+@Write: {0} in {1} at {2} MB/s	Zapis: {0} w {1} z prędkością {2} MB/s
+@Read:  {0} in {1} at {2} MB/s	Odczyt: {0} w {1} z prędkością {2} MB/s
+@Write: {0} in {1} at {2} MB/s; slowest I/O {3} ms at {4}	Zapis: {0} w {1} z prędkością {2} MB/s; najwolniejsza operacja: {3} ms przy {4}
+@Read:  {0} in {1} at {2} MB/s; slowest I/O {3} ms at {4}	Odczyt: {0} w {1} z prędkością {2} MB/s; najwolniejsza operacja: {3} ms przy {4}
+@Write: {0} in {1} at {2} MB/s; slowest I/O {3} ms at {4}; {5} stalls over 1 s	Zapis: {0} w {1} z prędkością {2} MB/s; najwolniejsza operacja: {3} ms przy {4}; zastojów powyżej 1 s: {5}
+@Read:  {0} in {1} at {2} MB/s; slowest I/O {3} ms at {4}; {5} stalls over 1 s	Odczyt: {0} w {1} z prędkością {2} MB/s; najwolniejsza operacja: {3} ms przy {4}; zastojów powyżej 1 s: {5}
+@Write speed drops from {0} to about {1} MB/s after {2} (possible write-cache limit)	Zapis zwalnia z {0} do ok. {1} MB/s po {2} (możliwe wyczerpanie bufora zapisu)
+@Sectors: {0} OK, {1} lost	Sektory: {0} poprawnych, {1} utraconych
+@changed (<8 bits) {0}, corrupted {1}, aliased {2}, stale (new data was not stored) {3}, unreadable {4}	Zmienione (<8 bitów): {0}, uszkodzone: {1}, z nakładającymi się adresami: {2}, ze starymi danymi (zapis zignorowany): {3}, nieczytelne: {4}
+@First error at offset {0} ({1}): expected {2}, found {3}	Pierwszy błąd na pozycji {0} ({1}): oczekiwano {2}, odczytano {3}
+@Slow read region at {0}: {1} MB/s	Obszar powolnego odczytu przy {0}: {1} MB/s
+@Verification reads: {0} intact sectors, {1} mismatches (repeated reads included).	Odczyty weryfikacyjne: {0} poprawnych sektorów, {1} niezgodności (wraz z ponownymi odczytami).
+@Sequential read {0} MB/s (speed only, capacity not checked).	Odczyt sekwencyjny: {0} MB/s (pomiar prędkości, bez sprawdzania pojemności).
+@Sequential write {0} MB/s, read {1} MB/s (speed only, capacity not checked).	Zapis sekwencyjny: {0} MB/s; odczyt: {1} MB/s (pomiar prędkości, bez sprawdzania pojemności).
+@Sequential read: {0} MB/s over {1} (range {2} MB/s, slowest I/O {3} ms)	Odczyt sekwencyjny: {0} MB/s na odcinku {1} (zakres {2} MB/s, najwolniejsza operacja: {3} ms)
+@Sequential write: {0} MB/s over {1} (range {2} MB/s, slowest I/O {3} ms)	Zapis sekwencyjny: {0} MB/s na odcinku {1} (zakres {2} MB/s, najwolniejsza operacja: {3} ms)
+Benchmark stopped.	Test prędkości przerwany.
+@Benchmark failed: {0}	Błąd testu prędkości: {0}
+@Cannot remove benchmark files in {0}: {1}	Nie można usunąć plików testu prędkości w {0}: {1}
+@{0} of the benchmark data came back wrong: run a full test.	Odczytano niepoprawne dane testu prędkości ({0}): uruchom pełny test.
+@Connected at {0}. The USB link limits transfer speed.	Połączenie: {0}. Łącze USB ogranicza prędkość przesyłania danych.
+@Connected at {0}. The USB link limits transfer speed. The drive supports USB 3; try a USB 3 port, cable or reader.	Połączenie: {0}. Łącze USB ogranicza prędkość przesyłania danych. Nośnik obsługuje USB 3; użyj portu, kabla lub czytnika USB 3.
+@Connected at {0}. The drive supports 10 Gbit/s USB. Use a compatible 10 Gbit/s port and cable for a faster link.	Połączenie: {0}. Nośnik obsługuje USB 10 Gbit/s. Użyj portu i kabla zgodnych z USB 10 Gbit/s, aby przyspieszyć przesyłanie danych.
+@Check the serial number: {0}. This alone does not show whether the drive is fake.	Sprawdź numer seryjny: {0}. To nie wystarcza do stwierdzenia, czy nośnik jest podróbką.
+“{0}” is less than 1 MB. Add a unit, like 500M or 8G.	„{0}” to mniej niż 1 MB. Dodaj jednostkę, np. 500M lub 8G.
+“{0}” is not a size. Use a number with K, M, G or T, like 8G.	„{0}” nie jest rozmiarem. Użyj liczby z jednostką K, M, G lub T, np. 8G.
+(none)	(brak)
+(no name)	(bez nazwy)
+(no label)	(bez etykiety)
+{0} bytes	{0} B
+{0} ({1} bytes)	{0} ({1} B)
+{0} free	wolne: {0}
+{0} {1} | {2} | {3} | {4} free of {5}	{0} {1} | {2} | {3} | wolne: {4} z {5}
+{0}, {1}, all partitions	{0}, {1}, wszystkie partycje
+{0} card by {1}, made {2}	Karta {0}, producent: {1}, data produkcji: {2}
+{0} card by {1} (maker {2}, OEM {3}), {4}, made {5}	Karta {0}, producent: {1} (ID producenta {2}, OEM {3}), {4}, data produkcji: {5}
+{0}, release {1}	{0}, wersja {1}
+, firmware {0}	, oprogramowanie układowe {0}
+, max {0} mA	, maks. {0} mA
+unknown maker	nieznany producent
+@{0}, chip maker	{0}, producent układu
+USB {0}:{1} at {2}	USB {0}:{1}, połączenie: {2}
+Volume on Disk {0}: {1}, {2}, {3} free	Wolumin na dysku {0}: {1}, {2}, wolne: {3}
+Volume on Disk {0}	Wolumin na dysku {0}
+Volume on disk	Wolumin na dysku
+Disk {0}: whole disk	Dysk {0}: cały dysk
+Disk {0}, {1}	Dysk {0}, {1}
+Disk {0} · {1}	Dysk {0} · {1}
+disk {0} ({1}, {2})	dysk {0} ({1}, {2})
+disk {0} {1} ({2}, {3})	dysk {0} {1} ({2}, {3})
+Disk {0} · read via {1} · serial {2} · firmware {3}	Dysk {0} · odczyt przez {1} · nr seryjny {2} · oprogramowanie układowe {3}
+Read only: {0}	Tylko odczyt: {0}
+Check the serial number: {0}	Sprawdź numer seryjny: {0}
+Removable	Wymienne
+Internal	Wewnętrzne
+Back	Wstecz
+Suggested	Zalecane
+all	całość
+SMART data	Dane SMART
+The drive's own counters: errors, temperature, hours, data written	Liczniki nośnika: błędy, temperatura, czas pracy i zapisane dane
+Writes up to {0} into free space. {1}	Zapisuje do {0} w wolnym miejscu. {1}
+Writes small blocks inside free space only. {0}	Zapisuje małe bloki tylko w wolnym miejscu. {0}
+Writes into free space until you pull the drive. {0}	Zapisuje w wolnym miejscu aż do odłączenia nośnika. {0}
+Writes {0} small files into a test folder.	Zapisuje małe pliki w folderze testowym. Liczba plików: {0}.
+, reconnect before checking data	, podłącz ponownie przed sprawdzeniem danych
+{0}: waiting	{0}: oczekiwanie
+{0} bad region	Uszkodzone obszary: {0}
+{0} bad regions	Uszkodzone obszary: {0}
+{0} lines	Wpisy: {0}
+ACTION: {0}	DZIAŁANIE: {0}
+Warning: {0}	Ostrzeżenie: {0}
+Identity: {0}	Identyfikacja: {0}
+Drive removed.	Nośnik odłączony.
+Plug it back in now.	Podłącz go ponownie.
+Unplug the drive now.	Odłącz teraz nośnik.
+Plug it back in after a few seconds.	Podłącz go ponownie po kilku sekundach.
+@Plug it back in and mount it again at {0}.	Podłącz go i zamontuj ponownie w {0}.
+Drive removed. Plug it back in now.	Nośnik odłączony. Podłącz go ponownie.
+@Drive removed. Plug it back in and mount it again at {0}.	Nośnik odłączony. Podłącz go i zamontuj ponownie w {0}.
+Unplug the drive now. Plug it back in after a few seconds.	Odłącz teraz nośnik. Podłącz go ponownie po kilku sekundach.
+Pull the drive out now.	Odłącz teraz nośnik.
+@Pull the drive out now, while it is writing (flush every {0}).	Odłącz teraz nośnik podczas zapisu (opróżnianie bufora co {0}).
+Drive is back.	Nośnik podłączony ponownie.
+Writing finished before the drive was pulled.	Zapis zakończył się przed odłączeniem nośnika.
+(not a typical disconnect error; continuing as if unplugged)	(To nie jest typowy błąd odłączenia. Kontynuacja tak, jak po odłączeniu.)
+Cannot start the GUI ({0}).	Nie można uruchomić interfejsu graficznego ({0}).
+Use the command line instead: flashtester --help	Użyj zamiast tego wiersza poleceń: flashtester --help
+Not authorised: still running without root.	Nie przyznano uprawnień. Program nadal działa bez uprawnień roota.
+@The root copy stopped ({0}).	Program uruchomiony jako root zakończył działanie ({0}).
+@Cannot save: {0}	Nie można zapisać: {0}
+@Cannot save report: {0}	Nie można zapisać raportu: {0}
+@Cannot open {0}	Nie można otworzyć {0}
+@Disk {0} changed since it was selected. Refresh the drive list and select it again.	Dysk {0} zmienił się od momentu wyboru. Odśwież listę i wybierz go ponownie.
+@system disk (holds {0})	dysk systemowy (zawiera {0})
+@cannot identify the system disk ({0}); refusing all disks	nie można zidentyfikować dysku systemowego ({0}); wszystkie dyski są chronione
+file-backed disk image, whose backing file cannot be checked	obraz dysku, którego pliku źródłowego nie można sprawdzić
+Values as the drive's firmware reports them. FlashTester cannot check them, and the firmware of a fake drive can lie.	Wartości zgłaszane przez oprogramowanie nośnika. FlashTester nie może ich sprawdzić, a podrobiony nośnik może zgłaszać fałszywe dane.
+All counters	Wszystkie liczniki
+All counters ({0})	Wszystkie liczniki ({0})
+Attribute	Atrybut
+Field	Pole
+Value	Wartość
+Worst	Najgorsza
+Threshold	Próg
+Raw	Wartość surowa
+ID	ID
+Names are the usual meanings; vendors reuse numbers for other things. Pre-fail: the drive treats reaching the threshold as imminent failure.	Podano zwyczajowe nazwy. Producenci mogą stosować te same numery do innych celów. „Pre-fail” oznacza, że nośnik uznaje osiągnięcie progu za oznakę bliskiej awarii.
+Unreadable sectors waiting for remap	Nieczytelne sektory oczekujące na zastąpienie
+Errors the drive could not correct	Błędy, których nośnik nie skorygował
+Bad sectors found by the drive's own scan	Uszkodzone sektory wykryte przez nośnik
+Remapped sectors	Zastąpione sektory
+Media and data integrity errors	Błędy nośnika i integralności danych
+Cable / link errors (CRC)	Błędy kabla lub łącza (CRC)
+Temperature	Temperatura
+Powered on	Czas pracy
+Power cycles	Cykle zasilania
+Unsafe shutdowns	Nieprawidłowe wyłączenia
+Data written	Zapisane dane
+Data read	Odczytane dane
+Time above warning temperature	Czas powyżej temperatury ostrzegawczej
+Time throttled to cool down	Czas ograniczania prędkości w celu schłodzenia
+Sectors the drive could not read; it remaps them on the next write. Above 0 means data was lost there.	Sektory, których nośnik nie mógł odczytać. Zastąpi je przy następnym zapisie. Wartość powyżej zera oznacza utratę danych.
+Reads that failed even after the drive's error correction.	Odczyty nieudane mimo korekcji błędów przez nośnik.
+Sectors the drive's background scan could not read.	Sektory, których nośnik nie mógł odczytać podczas skanowania w tle.
+Sectors retired and replaced by spares. A few can be normal; a count that keeps rising is not.	Sektory wycofane i zastąpione zapasowymi. Kilka może być normalne, ale stale rosnąca liczba nie jest.
+Errors the NVMe controller could not recover from.	Błędy nieusuwalne przez kontroler NVMe.
+Transfers garbled between the drive and the computer. Points at the cable, port or adapter, not the flash.	Błędy transmisji między nośnikiem a komputerem. Wskazują raczej na kabel, port lub adapter niż na pamięć Flash.
+The temperature the drive reports now.	Aktualna temperatura zgłaszana przez nośnik.
+Hours the drive says it has been powered on.	Liczba godzin pracy zgłaszana przez nośnik.
+How often the drive says it was powered up.	Liczba uruchomień zgłaszana przez nośnik.
+Times power was cut without the drive being told first.	Liczba odcięć zasilania bez wcześniejszego powiadomienia nośnika.
+Total the drive says it has received from computers.	Łączna ilość danych odebranych z komputerów według nośnika.
+Total the drive says it has sent to computers.	Łączna ilość danych wysłanych do komputerów według nośnika.
+Minutes spent above the drive's own warning temperature.	Liczba minut powyżej temperatury ostrzegawczej ustalonej przez nośnik.
+Time the drive slowed itself down to cool off.	Czas, przez który nośnik obniżał prędkość, aby się schłodzić.
+Scanning	Skanowanie
+Scanning (read-only)	Skanowanie (tylko odczyt)
+Sequential write	Zapis sekwencyjny
+@Random 4K read QD{0}	Losowy odczyt 4 KiB QD{0}
+@Random 4K write QD{0}	Losowy zapis 4 KiB QD{0}
+@4K random read QD{0}: {1} IOPS ({2} MB/s), p99 {3} ms	Losowy odczyt 4 KiB QD{0}: {1} IOPS ({2} MB/s), p99 {3} ms
+@4K random write QD{0}: {1} IOPS ({2} MB/s), p99 {3} ms	Losowy zapis 4 KiB QD{0}: {1} IOPS ({2} MB/s), p99 {3} ms
+Preparing IOPS test file	Przygotowywanie pliku do pomiaru IOPS
+Creating small files	Tworzenie małych plików
+Renaming	Zmiana nazw
+Deleting	Usuwanie
+Verifying small files	Sprawdzanie małych plików
+Reading file list	Odczytywanie listy plików
+Creating backup archive	Tworzenie archiwum kopii zapasowej
+Checking backup archive	Sprawdzanie archiwum kopii zapasowej
+Checking backup before restore	Sprawdzanie kopii przed przywróceniem
+Restoring files	Przywracanie plików
+Checking restored files	Sprawdzanie przywróconych plików
+Restoring disk image	Przywracanie obrazu dysku
+Checking restored disk	Sprawdzanie przywróconego dysku
+Checking image before restore	Sprawdzanie obrazu przed przywróceniem
+Saving disk image	Zapisywanie obrazu dysku
+Checking saved image	Sprawdzanie zapisanego obrazu
+Creating the partition and file system	Tworzenie partycji i systemu plików
+Capacity probe	Próba pojemności
+Capacity probe: writing	Próba pojemności: zapis
+Capacity probe: reading	Próba pojemności: odczyt
+Allocating free space	Rezerwowanie wolnego miejsca
+TRIM and idle	TRIM i oczekiwanie
+Triage: identity and SMART	Wstępna diagnostyka: identyfikacja i SMART
+Mixed small writes and random 4K	Mieszany zapis małych bloków i losowe operacje 4 KiB
+Recovery	Regeneracja
+Final verification	Weryfikacja końcowa
+SAT over USB	SAT przez USB
+Flash • NAND, SPI NAND, SPI NOR	Pamięć Flash • NAND, SPI NAND, SPI NOR
+Drive identification. No storage test was run.	Identyfikacja nośnika. Nie uruchomiono testu pamięci.
+Read-only check. No test data was written. Reads cannot confirm usable capacity. Other programs using the drive can affect speed and may respond more slowly during the check.	Sprawdzanie tylko przez odczyt. Nie zapisano danych testowych. Odczyt nie może potwierdzić użytecznej pojemności. Inne programy korzystające z nośnika mogą wpływać na prędkość i reagować wolniej podczas sprawdzania.
+On a fake drive, probe writes past the real capacity land on existing data. Back up the drive first.	Na podrobionym nośniku zapis powyżej prawdziwej pojemności nadpisze istniejące dane. Najpierw wykonaj kopię zapasową.
+@Not enough free space to test ({0}).	Za mało wolnego miejsca na test ({0}).
+Not enough free space to test (less than 1 MB).	Za mało wolnego miejsca na test (mniej niż 1 MB).
+No test data was checked.	Nie sprawdzono żadnych danych testowych.
+The drive ignores writes: data read back is old or never changed.	Nośnik ignoruje zapis: odczytane dane są stare lub nie zmieniły się.
+Data written earlier changed during the test but read back correctly later.	Dane zapisane wcześniej zmieniły się podczas testu, ale udało się je później odczytać poprawnie.
+The test could not finish: the drive failed or disconnected.	Nie udało się ukończyć testu: nośnik uległ awarii lub został odłączony.
+All data verified, but reads failed at times. The drive or its connection is unreliable.	Zweryfikowano wszystkie dane, ale niektóre odczyty kończyły się błędem. Nośnik lub jego połączenie działa niestabilnie.
+The drive disconnected during the test. Try another port, cable or card reader.	Nośnik odłączył się podczas testu. Użyj innego portu, kabla lub czytnika kart.
+Some reads failed or returned different data on retry. The drive or its connection may be faulty. Try another port, cable or reader.	Niektóre odczyty nie powiodły się lub zwróciły inne dane po ponowieniu. Nośnik lub połączenie może być uszkodzone. Użyj innego portu, kabla lub czytnika.
+@Fake capacity: only about {0} of the claimed {1} stores data.	Fałszywa pojemność: dane można zapisać tylko na ok. {0} z deklarowanych {1}.
+@Data loss: {0} of {1} came back wrong or unreadable.	Utrata danych: {0} z {1} odczytano niepoprawnie lub nie udało się odczytać.
+@Cancelled. No errors in the {0} checked so far.	Anulowano. W dotychczas sprawdzonych {0} nie znaleziono błędów.
+@All {0} read back without errors.	Odczytano całe {0} bez błędów.
+@All {0} written and read back without errors.	Zapisano i odczytano całe {0} bez błędów.
+@Wrote {0} at {1} MB/s, read {2} at {3} MB/s.	Zapisano {0} z prędkością {1} MB/s, odczytano {2} z prędkością {3} MB/s.
+@{0} of {1} checked was lost: {2}.	Utracono {0} ze sprawdzonych {1}: {2}.
+Test data deleted.	Usunięto dane testowe.
+No matching test files found for cleanup.	Nie znaleziono pasujących plików testowych do usunięcia.
+@Test cleanup did not complete: {0}	Nie ukończono usuwania danych testowych: {0}
+@Test data kept in {0}; check it again later with: flashtester verify {1}	Dane testowe pozostawiono w {0}. Można je ponownie sprawdzić poleceniem: flashtester verify {1}
+@Test data kept in {0}; remove it with: flashtester clean {1}	Dane testowe pozostawiono w {0}. Można je usunąć poleceniem: flashtester clean {1}
+@Test files kept in {0}	Pliki testowe pozostawiono w {0}
+@Only {0} of the {1} written is still present: files are missing or truncated.	Pozostało tylko {0} z zapisanych {1}: brakuje plików lub są niekompletne.
+The stored data differs from the test data. It may belong to an earlier run, or the drive may have lost writes.	Zapisane dane różnią się od danych testowych. Mogą pochodzić z wcześniejszego testu lub nośnik mógł nie zachować zapisu.
+@Cannot update the {0} test record: {1}	Nie można zaktualizować zapisu testu ({0}): {1}
+@Cannot start: {0}	Nie można rozpocząć: {0}
+@Cannot open: {0}	Nie można otworzyć: {0}
+@Cannot open disk {0}: {1}	Nie można otworzyć dysku {0}: {1}
+@{0} is not an existing folder or drive.	Folder lub dysk {0} nie istnieje.
+@After reconnecting: {0}. Testing stopped.	Po ponownym podłączeniu: {0}. Test przerwany.
+@Disk {0} no longer has a usable file system. Recreate one with: {1}	Dysk {0} nie ma już dostępnego systemu plików. Odtwórz go poleceniem: {1}
+@Writing {0} with run tag {1}	Zapis {0}; znacznik przebiegu: {1}
+@Removed {0} old FlashTester files ({1})	Usunięto stare pliki FlashTester: {0} ({1})
+@Pass {0} of {1}	Przebieg {0} z {1}
+@Pass {0}: {1}	Przebieg {0}: {1}
+@Pass {0}	Przebieg {0}
+@Verify loop {0}	Cykl weryfikacji {0}
+@Spot check at {0}: earlier data intact	Kontrola przy {0}: wcześniejsze dane są nienaruszone
+@Data written earlier was overwritten by later writes (wraparound). The drive is fake: real capacity is about {0} (claimed space was being filled at {1}).	Późniejsze zapisy nadpisały wcześniejsze dane (adresy się zapętliły). Nośnik jest podrobiony: prawdziwa pojemność to ok. {0} (zapis w deklarowanym obszarze był na pozycji {1}).
+@Data written earlier at {0} changed or was lost after writing {1}. The drive is likely fake or failing; real capacity is probably below {2}.	Po zapisaniu {1} wcześniejsze dane przy {0} zmieniły się lub zniknęły. Nośnik jest prawdopodobnie podrobiony lub uszkodzony; prawdziwa pojemność może być mniejsza niż {2}.
+@Read error at {0}: {1}; locating bad blocks	Błąd odczytu przy {0}: {1}; wyszukiwanie uszkodzonych bloków
+@Write stopped at {0}: {1}	Zapis zatrzymał się przy {0}: {1}
+@Probing {0} positions every {1} (raw, destructive)	Sprawdzanie punktów: {0} co {1} (cały dysk, usuwa dane)
+@Probing {0} positions inside {1} of free space	Sprawdzanie punktów: {0} w obszarze {1} wolnego miejsca
+@Random writes are slow on this drive ({0} ms each): probing every {1} instead of every {2}	Zapis losowy jest wolny ({0} ms na operację): sprawdzanie co {1} zamiast co {2}
+@Random writes are slow: probing {0} points every {1} within the remaining budget.	Zapis losowy jest wolny: w pozostałym czasie sprawdzono {0} punktów co {1}.
+@Problems found: cannot open the selected disk: {0}	Wykryto problem: nie można otworzyć wybranego dysku: {0}
+@Scan failed: {0}	Skanowanie nie powiodło się: {0}
+@Probe failed: {0}	Próba pojemności nie powiodła się: {0}
+@Cannot create probe directory: {0}	Nie można utworzyć folderu próby pojemności: {0}
+@Cancelled after {0}.	Anulowano po sprawdzeniu {0}.
+@{0} could not be read.	Nie udało się odczytać {0}.
+Different data on re-read. Close programs writing to this disk and repeat.	Ponowny odczyt zwrócił inne dane. Zamknij programy zapisujące na dysku i powtórz skan.
+@Read errors during scan or confirmation of {0}. Check the drive and its connection.	Błędy odczytu podczas skanowania lub weryfikacji {0}. Sprawdź nośnik i połączenie.
+@All {0} readable at {1} MB/s.	Całe {0} można odczytać z prędkością {1} MB/s.
+@Slow areas found: {0}. Read speed alone does not identify the cause.	Liczba obszarów z powolnym odczytem: {0}. Sama prędkość nie wskazuje przyczyny.
+The drive disconnected during the scan.	Nośnik odłączył się podczas skanowania.
+Incomplete scan: untested areas remain.	Skan nieukończony: pozostały niesprawdzone obszary.
+Scan interrupted despite full primary coverage.	Skan przerwano mimo przeprowadzenia odczytu podstawowego w całym zakresie.
+No unreadable sectors.	Brak nieczytelnych sektorów.
+Read or confirmation failed. The original errors remain part of this result.	Odczyt lub odczyt sprawdzający nie powiódł się. Pierwotne błędy pozostają w wyniku.
+@Surface scan: read {0} of {1} at {2} MB/s; slowest read {3} ms at {4}; {5} reads over 1 s.	Skan powierzchni: odczytano {0} z {1} z prędkością {2} MB/s; najwolniejszy odczyt: {3} ms przy {4}; odczytów powyżej 1 s: {5}.
+@Primary reads: <10 ms: {0}, 10–49 ms: {1}, 50–249 ms: {2}, >=250 ms: {3}. Identical slow re-reads: {4}.	Odczyty podstawowe: <10 ms: {0}, 10–49 ms: {1}, 50–249 ms: {2}, ≥250 ms: {3}. Zgodne ponowne odczyty powolnych bloków: {4}.
+@Data changed at byte {0}. Check for concurrent writes.	Dane zmieniły się na pozycji {0} B. Sprawdź, czy inny program jednocześnie zapisuje dane.
+@{0} unreadable in {1} region(s):	Nieczytelne dane: {0}. Liczba obszarów: {1}:
+@Slow region at {0}: {1} MB/s (slowest read {2} ms)	Wolny obszar przy {0}: {1} MB/s (najwolniejszy odczyt: {2} ms)
+@All {0} sampled positions across {1} kept their data. Run a full test to check the space between them.	Wszystkie sprawdzone punkty ({0} na obszarze {1}) zachowały dane. Pełny test może sprawdzić obszary pomiędzy nimi.
+@{0} of {1} sampled positions lost data. The drive or its connection may be faulty.	Utrata danych w {0} z {1} sprawdzonych punktów. Nośnik lub połączenie może być uszkodzone.
+The drive did not retain the written data. It may be read-only or faulty.	Nośnik nie zachował zapisanych danych. Może być tylko do odczytu lub uszkodzony.
+@Inconclusive: sampled free space reaches only {0} of {1}. Capacity beyond that was not checked. Free up space or use a whole-disk probe, which erases data.	Wynik niejednoznaczny: sprawdzono punkty w wolnej przestrzeni tylko do {0} z {1}. Większych adresów nie sprawdzono. Zwolnij miejsce lub użyj próby całego dysku, która usuwa dane.
+@Only {0} positions were tested in free space, so the capacity estimate has limited precision.	Sprawdzono tylko {0} punktów w wolnym miejscu. Szacunek pojemności ma ograniczoną dokładność.
+@To erase the drive and format the estimated usable space: {0}	Aby wymazać dysk i sformatować oszacowaną przestrzeń użytkową: {0}
+@The probe overwrote the partition table. Recreate it with: {0}	Próba nadpisała tablicę partycji. Odtwórz ją poleceniem: {0}
+@Capacity probe ({0}): {1} positions every {2} across {3} claimed, 2 passes, {4} s.	Próba pojemności ({0}): {1} punktów co {2} w obszarze deklarowanych {3}, 2 przebiegi, {4} s.
+@Capacity probe partial: {0} of {1} points written, {2} read back during the probe; the two-pass probe did not finish.	Częściowa próba pojemności: zapisano {0} z {1} punktów, w trakcie próby odczytano {2}; nie ukończono obu przebiegów.
+@Capacity probe partial: {0} of {1} points written, {2} read back during the probe; the two-pass probe did not finish. The final verification read back every written point.	Częściowa próba pojemności: zapisano {0} z {1} punktów, w trakcie próby odczytano {2}; nie ukończono obu przebiegów. Końcowa weryfikacja odczytała każdy zapisany punkt.
+No fault was found in the checked samples. Run a full test to check every byte.	W sprawdzonych próbkach nie wykryto błędów. Uruchom pełny test, aby sprawdzić każdy bajt.
+@All sampled positions retained their data. Sampling interval: {0}. Run a full test to check the space between them.	Wszystkie sprawdzone punkty zachowały dane. Odstęp próbkowania: {0}. Pełny test może sprawdzić obszary pomiędzy nimi.
+Aliased data proves fake capacity; a usable-capacity estimate was not established. Run the standalone probe to measure the boundary.	Nakładające się adresy potwierdzają fałszywą pojemność. Nie oszacowano użytecznej pojemności. Uruchom samodzielną próbę pojemności, aby ustalić granicę.
+@Only about {0} really stores data ({1}% of the claimed {2}).	Tylko ok. {0} faktycznie zapisuje dane ({1}% z deklarowanych {2}).
+@Writes past that point wrap around and overwrite the start of the drive (period {0}).	Zapis za tą pozycją nadpisuje początek dysku (okres powtarzania: {0}).
+@{0} of {1} sampled positions lost data at scattered locations. First failure at {2}. The drive or its connection may be faulty.	Utrata danych w {0} z {1} sprawdzonych punktów w różnych miejscach. Pierwszy błąd przy {2}. Nośnik lub połączenie może być uszkodzone.
+No sampled position retained the test data. The drive may be ignoring writes or may be faulty.	Żaden sprawdzony punkt nie zachował danych testowych. Nośnik może ignorować zapis lub być uszkodzony.
+@Random 4K read: {0} IOPS at queue depth 1.	Losowy odczyt 4 KiB: {0} IOPS przy głębokości kolejki 1.
+@IOPS test failed: {0}	Pomiar IOPS nie powiódł się: {0}
+Random writes are slow. Programs or an operating system stored here may respond slowly.	Zapis losowy jest wolny. Programy lub system operacyjny na tym nośniku mogą reagować wolno.
+@{0} small files written, renamed, deleted and verified without errors ({1} files/s).	Zapis, zmiana nazw, usuwanie i weryfikacja małych plików bez błędów. Plików: {0}, prędkość: {1} plików/s.
+File errors: missing files, incorrect contents, or files left after deletion.	Błędy plików: braki, niepoprawna zawartość lub pliki pozostałe po usuwaniu.
+@Small files: {0} files ({1}) created at {2} files/s	Małe pliki: utworzono {0} ({1}) z prędkością {2} plików/s
+@Renamed at {0} files/s, deleted at {1} files/s, verified {2} files at {3} files/s	Zmiana nazw: {0} plików/s, usuwanie: {1} plików/s, weryfikacja: {2} plików z prędkością {3} plików/s
+Cancelled: verification incomplete.	Anulowano: weryfikacja nieukończona.
+File names and contents match. Deleted files and old names are gone.	Nazwy i zawartość plików się zgadzają. Usuniętych plików i starych nazw już nie ma.
+@Incorrect contents: {0} files. Missing: {1}. Left after deletion or renaming: {2}.	Pliki z niepoprawną zawartością: {0}. Brakujące: {1}. Pozostałe po usuwaniu lub zmianie nazw: {2}.
+Backup completed and checked.	Utworzono i sprawdzono kopię zapasową.
+Restore completed and checked.	Zakończono i sprawdzono przywracanie.
+@{0} copied and checked using SHA-256.	Skopiowano {0} i zweryfikowano za pomocą SHA-256.
+@Backup: {0}	Kopia zapasowa: {0}
+@Restored to: {0}	Przywrócono do: {0}
+@{0} files, {1} folders.	Pliki: {0}, foldery: {1}.
+@Excluded OS-managed folder: {0}	Pominięto folder zarządzany przez system operacyjny: {0}
+File backups preserve contents, folder structure and file modification times. Permissions, ownership, links, alternate streams and other filesystem metadata are not preserved. Use a whole-disk image when these matter. File backups are not filesystem snapshots; close programs using the source.	Kopie plików zachowują zawartość, strukturę folderów oraz czasy modyfikacji plików. Nie zachowują uprawnień, właścicieli, dowiązań, alternatywnych strumieni ani innych metadanych systemu plików. Jeśli są istotne, użyj obrazu całego dysku. Kopia plików nie jest migawką systemu plików; zamknij programy korzystające ze źródła.
+Keep the .img file and its .img.json manifest together. Image restore copies the original partition layout; it does not expand partitions on a larger disk. Bytes beyond the image are left unchanged.	Przechowuj plik .img razem z manifestem .img.json. Przywracanie obrazu odtwarza oryginalny układ partycji; nie powiększa partycji na większym dysku. Dane za końcem obrazu pozostają bez zmian.
+An interrupted backup or restore may leave partial output. It is never reported as complete. No existing backup is overwritten.	Przerwanie tworzenia lub przywracania kopii może pozostawić niekompletne dane. Program nie zgłasza wtedy ukończenia operacji. Istniejące kopie nie są nadpisywane.
+The destination's parent folder must already exist.	Folder nadrzędny miejsca docelowego musi już istnieć.
+There is not enough free space at the destination.	W miejscu docelowym nie ma dość wolnego miejsca.
+Keep the backup on a different physical disk from the source or restore destination.	Umieść kopię na innym fizycznym dysku niż źródło lub miejsce przywracania.
+@{0} already exists. Choose a new path.	{0} już istnieje. Wybierz inną ścieżkę.
+Choose a new restore folder.	Wybierz nowy folder przywracania.
+@Choose a .{0} file for this backup mode.	Dla tego trybu kopii wybierz plik .{0}.
+Destination volume changed; stopping.	Wolumin docelowy się zmienił. Operację przerwano.
+Source files changed during backup. Close programs using the drive and retry.	Pliki źródłowe zmieniły się podczas tworzenia kopii. Zamknij programy korzystające z dysku i spróbuj ponownie.
+This backup is incomplete or has an unsupported format.	Kopia jest niekompletna lub ma nieobsługiwany format.
+Image checksum mismatch. Nothing was restored.	Suma kontrolna obrazu jest niezgodna. Niczego nie przywrócono.
+The image does not fit the destination disk.	Obraz nie mieści się na dysku docelowym.
+Restored disk does not match the image.	Przywrócony dysk nie odpowiada obrazowi.
+The drive disconnected again while checking.	Nośnik ponownie odłączył się podczas sprawdzania.
+Cancelled before the confirmed data was fully checked.	Anulowano przed pełnym sprawdzeniem potwierdzonych danych.
+@Checking the confirmed data stopped: {0}	Sprawdzanie potwierdzonych danych przerwano: {0}
+After the power cut the file system could not be read.	Po odcięciu zasilania nie można odczytać systemu plików.
+@{0} that the drive had confirmed as saved was lost when power was cut.	Po odcięciu zasilania utracono {0} danych, których zapis nośnik wcześniej potwierdził.
+Data survived. The drive identity changed after reconnecting.	Dane przetrwały, ale identyfikacja nośnika zmieniła się po podłączeniu.
+@Inconclusive: the drive was pulled before the first flush ({0}). Pull it later, or use a smaller --checkpoint.	Wynik niejednoznaczny: nośnik odłączono przed pierwszym opróżnieniem bufora ({0}). Odłącz go później lub podaj mniejszą wartość --checkpoint.
+@All {0} confirmed before the power cut survived.	Wszystkie dane ({0}), których zapis potwierdzono przed odcięciem zasilania, pozostały nienaruszone.
+@Wrote {0} before the power was cut; {1} had been confirmed by a flush.	Przed odcięciem zasilania zapisano {0}; opróżnienie bufora potwierdziło zapis {1}.
+The drive was unplugged after writing had finished, so no write was interrupted.	Nośnik odłączono po ukończeniu zapisu, więc żadna operacja zapisu nie została przerwana.
+File system after reconnecting: mounted, test folder readable	System plików po ponownym podłączeniu: zamontowany, folder testowy można odczytać
+File system after reconnecting: unreadable	System plików po ponownym podłączeniu: nieczytelny
+@Confirmed data: {0} intact, {1} lost	Dane z potwierdzonym zapisem: {0} nienaruszonych, {1} utraconych
+@Confirmed data: {0} intact, {1} lost - the drive acknowledged writes it had not stored	Dane z potwierdzonym zapisem: {0} nienaruszonych, {1} utraconych — nośnik potwierdził zapisy, których nie zachował
+@Data not yet confirmed as saved: {0} intact, {1} lost. A power cut can lose pending writes.	Dane bez potwierdzenia zapisu: {0} nienaruszonych, {1} utraconych. Odcięcie zasilania może utracić oczekujące zapisy.
+@Disk {0} now has one {1} partition of {2}.	Dysk {0} ma teraz jedną partycję {1} o pojemności {2}.
+Formatting stopped because the probe could not establish a usable capacity boundary.	Formatowanie przerwano, ponieważ próba nie ustaliła granicy użytecznej pojemności.
+Only the real capacity is partitioned. Don't extend or reformat the partition to the full claimed size.	Partycja obejmuje tylko rzeczywistą pojemność. Nie rozszerzaj ani nie formatuj jej do deklarowanego rozmiaru.
+@The start of disk {0} was overwritten. Recreate a file system with: {1}	Początek dysku {0} został nadpisany. Odtwórz system plików poleceniem: {1}
+blank serial	pusty numer seryjny
+@serial is one repeated character ({0})	numer seryjny składa się z jednego powtarzającego się znaku ({0})
+@well-known placeholder serial ({0})	znany zastępczy numer seryjny ({0})
+@serial is almost all zeros ({0})	numer seryjny składa się prawie wyłącznie z zer ({0})
+Available spare space is below the drive's threshold	Zapasowa pojemność jest poniżej progu nośnika
+Critical warning: available spare space is below the drive's threshold	Ostrzeżenie krytyczne: zapasowa pojemność jest poniżej progu nośnika
+Critical warning: temperature is outside the drive's limits	Ostrzeżenie krytyczne: temperatura przekracza zakres pracy nośnika
+Critical warning: the drive reports degraded reliability (media or internal errors)	Ostrzeżenie krytyczne: nośnik zgłasza obniżoną niezawodność (błędy nośnika lub wewnętrzne)
+Critical warning: the drive has put itself into read-only mode	Ostrzeżenie krytyczne: nośnik przełączył się w tryb tylko do odczytu
+Critical warning: the drive's volatile memory backup has failed	Ostrzeżenie krytyczne: awaria podtrzymania pamięci ulotnej nośnika
+Critical warning: persistent memory region has become read-only	Ostrzeżenie krytyczne: obszar pamięci trwałej przeszedł w tryb tylko do odczytu
+@{0} ({1}) is at or below the drive's failure threshold of {2}	{0} ({1}) jest na progu awarii nośnika lub poniżej niego ({2})
+The drive returned empty identify data.	Nośnik zwrócił puste dane identyfikacyjne.
+Genuine in the samples tested. No data loss or failure was found; a full test is needed to check every byte.	W sprawdzonych próbkach nie wykryto fałszywej pojemności, utraty danych ani awarii. Pełny test jest potrzebny do sprawdzenia każdego bajtu.
+Fake capacity: later writes replaced earlier data or the capacity probe found a failed tail.	Fałszywa pojemność: późniejsze zapisy zastąpiły wcześniejsze dane lub próba wykazała utratę danych na końcu obszaru.
+Failing: the drive did not retain the written data.	Awaria: nośnik nie zachował zapisanych danych.
+Failing: the drive reports a SMART alarm or pending bad sectors.	Awaria: nośnik zgłasza alarm SMART lub nieczytelne sektory oczekujące na zastąpienie.
+Problems found: the drive or its connection reported errors.	Wykryto problemy: nośnik lub połączenie zgłosiły błędy.
+Incomplete: the budget ended before all diagnostic checks finished.	Nieukończono wszystkich prób diagnostycznych w dostępnym czasie.
+SMART was already reporting failure; only the probe and a small verified sample were run.	SMART już wcześniej zgłaszał awarię. Przeprowadzono tylko próbę pojemności i zweryfikowano małą próbkę.
+Bulk storage only: it freezes reads while writing.	Nośnik nadaje się tylko na dane: zapis blokuje odczyt.
+The measured speed is at the USB 2 ceiling (about 35-40 MB/s); this port limits speed.	Zmierzona prędkość jest bliska limitu USB 2 (ok. 35–40 MB/s). Port ogranicza prędkość.
+Sequential writes are very slow.	Zapis sekwencyjny jest bardzo wolny.
+Cache figures may be understated: the drive was not trimmed.	Wyniki pomiaru bufora mogą być zaniżone: nośnik nie został oczyszczony poleceniem TRIM.
+@The drive stopped responding for {0} s; long pauses like this make copies hang. Only 60 s without an I/O completion aborts the run.	Nośnik nie odpowiadał przez {0} s. Tak długie przerwy mogą sprawiać wrażenie zawieszonego kopiowania. Test kończy się dopiero po 60 s bez ukończenia operacji wejścia/wyjścia.
+@Small writes: preparing {0} at {1}.	Zapis małych bloków: przygotowywanie {0} przy {1}.
+@Small writes: idle 4K reads over the first {0}.	Zapis małych bloków: odczyt 4 KiB w pierwszych {0} bez obciążenia.
+Small writes: mixed writes with overlapping reads.	Zapis małych bloków: jednoczesny zapis i odczyt nakładających się obszarów.
+@No I/O completed for {0} s; a blocked call overran the limit.	Przez {0} s nie ukończono operacji wejścia/wyjścia. Zablokowane wywołanie przekroczyło limit.
+Sequential write: not measured.	Zapis sekwencyjny: nie zmierzono.
+@Sequential write: {0} MB/s before the drop; slowdown near {1}, then {2}.	Zapis sekwencyjny: {0} MB/s przed spadkiem; spowolnienie w pobliżu {1}, później {2}.
+@Sequential write: burst speed not measured; slowdown near {0}, then {1}.	Zapis sekwencyjny: nie zmierzono chwilowej prędkości; spowolnienie w pobliżu {0}, później {1}.
+@Sequential write: no drop in the first {0}.	Zapis sekwencyjny: bez spadku w pierwszych {0}.
+@Sequential writes sustained {0} MB/s.	Utrzymana prędkość zapisu sekwencyjnego: {0} MB/s.
+@Writes in bursts at {0} MB/s with regular pauses; sustained {1} MB/s.	Zapis seriami z regularnymi przerwami: {0} MB/s; utrzymana prędkość: {1} MB/s.
+@Write speed: {0} MB/s.	Prędkość zapisu: {0} MB/s.
+Heat, power or controller/garbage-collection slowdown is suspected; this is not a cache-size measurement.	Podejrzewane przyczyny spowolnienia to temperatura, zasilanie, kontroler lub porządkowanie pamięci. To nie jest pomiar rozmiaru bufora.
+@Estimated fast stretch: {0}. Reads stayed fast: the write cache is a likely cause, not proven.	Oszacowany odcinek szybkiego zapisu: {0}. Odczyt pozostał szybki, więc prawdopodobną, lecz niepotwierdzoną przyczyną spowolnienia jest bufor zapisu.
+No pre-drop read baseline was available; the cause of the write slowdown is unconfirmed.	Nie zmierzono odczytu przed spadkiem prędkości. Przyczyna spowolnienia zapisu pozostaje niepotwierdzona.
+No distinct write-cache stretch was seen; the write cache may not have recovered since earlier writes.	Nie zaobserwowano wyraźnego odcinka szybkiego zapisu. Bufor mógł nie odzyskać wydajności po wcześniejszych zapisach.
+All cache figures may be understated: the drive was not trimmed.	Wszystkie pomiary bufora mogą być zaniżone: na nośniku nie wykonano TRIM.
+Cache recovery: not measured because no drop was seen.	Regeneracja bufora: nie zmierzono, ponieważ nie zaobserwowano spadku prędkości.
+Cache recovery: insufficient time or unused space within the write cap.	Regeneracja bufora: zabrakło czasu lub miejsca w ramach limitu zapisu.
+Thermal recovery: read speed returned after idle; heat is a hypothesis, not proof.	Regeneracja po schłodzeniu: prędkość odczytu powróciła po przerwie, ale nie dowodzi to przegrzania.
+Thermal recovery: read speed did not recover within the available budget; no recovery writes were made.	Regeneracja po schłodzeniu: prędkość odczytu nie wróciła w dostępnym czasie, więc nie uruchomiono zapisu sprawdzającego.
+@Fast writes fully recover within {0} s idle ({1} at {2} MB/s).	Pełna prędkość zapisu wróciła w ciągu {0} s bez obciążenia ({1} z prędkością {2} MB/s).
+@After {0} s idle, no fast writes came back.	Po {0} s bez obciążenia szybki zapis nie powrócił.
+@After {0} s idle, at least {1} was fast again at {2} MB/s (attempt capped).	Po {0} s bez obciążenia zapis co najmniej {1} ponownie osiągnął {2} MB/s (próba ograniczona).
+@After {0} s idle, {1} was fast again at {2} MB/s.	Po {0} s bez obciążenia zapis {1} ponownie osiągnął {2} MB/s.
+Sequential read: not measured.	Odczyt sekwencyjny: nie zmierzono.
+@Sequential read: {0} MB/s, verified.	Odczyt sekwencyjny: {0} MB/s, dane zweryfikowane.
+Mixed small writes: not measured.	Mieszany zapis małych bloków: nie zmierzono.
+@Mixed small writes: {0} MB/s; read back and verified. Cache state: likely full.	Mieszany zapis małych bloków: {0} MB/s; dane odczytano i zweryfikowano. Bufor prawdopodobnie pełny.
+@Mixed small writes: {0} MB/s; read back and verified. Cache state: not confirmed full.	Mieszany zapis małych bloków: {0} MB/s; dane odczytano i zweryfikowano. Nie potwierdzono zapełnienia bufora.
+@Mixed small writes: {0} MB/s; read-back incomplete. Cache state: likely full.	Mieszany zapis małych bloków: {0} MB/s; odczyt nieukończony. Bufor prawdopodobnie pełny.
+@Mixed small writes: {0} MB/s; read-back incomplete. Cache state: not confirmed full.	Mieszany zapis małych bloków: {0} MB/s; odczyt nieukończony. Nie potwierdzono zapełnienia bufora.
+@Mixed small writes were snappy (median {0} ms, p99 {1} ms).	Mieszany zapis małych bloków był sprawny (mediana {0} ms, p99 {1} ms).
+@Mixed small writes were consistently slow (median {0} ms, p99 {1} ms).	Mieszany zapis małych bloków był stale wolny (mediana {0} ms, p99 {1} ms).
+@The worst small write took {0} s: copying a folder of small files may feel like it hangs (median {1} ms, p99 {2} ms).	Najwolniejszy zapis małego bloku trwał {0} s. Kopiowanie folderu małych plików może sprawiać wrażenie zawieszenia (mediana {1} ms, p99 {2} ms).
+@Random 4K read: {0} IOPS ({1} MB/s), best measured QD{2}.	Losowy odczyt 4 KiB: {0} IOPS ({1} MB/s), najlepszy wynik przy QD{2}.
+@Random 4K write: {0} IOPS ({1} MB/s), best measured QD{2}.	Losowy zapis 4 KiB: {0} IOPS ({1} MB/s), najlepszy wynik przy QD{2}.
+Reads during writes: not measured.	Odczyt podczas zapisu: nie zmierzono.
+@Reads during writes: bulk storage only: it freezes reads while writing (idle median {0} ms; loaded p99 {1} ms, worst {2} ms).	Odczyt podczas zapisu: nośnik tylko na dane — zapis blokuje odczyt (mediana bez obciążenia {0} ms; pod obciążeniem p99 {1} ms, maksimum {2} ms).
+@Reads during writes: fine as a system/app drive in this sample (idle median {0} ms; loaded p99 {1} ms, worst {2} ms).	Odczyt podczas zapisu: w tej próbie odpowiedni dla dysku systemowego lub aplikacji (mediana bez obciążenia {0} ms; pod obciążeniem p99 {1} ms, maksimum {2} ms).
+@TRIM: not attempted. Run time: {0} of {1} allowed.	TRIM: nie próbowano wykonać. Czas przebiegu: {0} z dostępnych {1}.
+@TRIM: {0}. Run time: {1} of {2} allowed.	TRIM: {0}. Czas przebiegu: {1} z dostępnych {2}.
+@Stall: {0} at {1}, {2} s into the run, blocked {3} s	Zastój: {0} przy {1}, po {2} s od rozpoczęcia, czas blokady: {3} s
+@Stall: {0} at {1}, {2} s into the run, blocked {3} s; read-back was fast and correct	Zastój: {0} przy {1}, po {2} s od rozpoczęcia, czas blokady: {3} s; odczyt był szybki i poprawny
+@disk {0} not found	nie znaleziono dysku {0}
+@Disk {0} ({1}) is protected: {2}. This operation is not allowed.	Dysk {0} ({1}) jest chroniony: {2}. Ta operacja jest niedozwolona.
+{0} is on disk {1} which is protected: {2}. This operation is not allowed.	{0} znajduje się na chronionym dysku {1}: {2}. Ta operacja jest niedozwolona.
+@cannot identify the system disk ({0}); refusing	nie można zidentyfikować dysku systemowego ({0}); odrzucono operację
+Read CID	Odczytaj CID
+Select Whole disk to read CID information.	Aby odczytać dane CID, wybierz „Cały dysk”.
+The Linux kernel did not expose a CID for this card.	Jądro Linuksa nie udostępniło CID tej karty.
+The driver returned an invalid response to the SD/MMC identification query.	Sterownik zwrócił nieprawidłową odpowiedź na zapytanie o dane karty SD/MMC.
+Check SD or MMC identification without writing to the card.	Sprawdź dane identyfikacyjne karty SD lub MMC bez zapisu na karcie.
+Checking card identification…	Sprawdzanie danych identyfikacyjnych karty…
+Decode an SD CID from hex	Dekoduj CID karty SD z zapisu szesnastkowego
+Paste 32 hex digits from an external reader. This does not read or identify the selected device.	Wklej 32 cyfry szesnastkowe z zewnętrznego odczytu. Ta funkcja nie odczytuje ani nie identyfikuje wybranego urządzenia.
+Decode CID	Dekoduj CID
+This connection does not expose a native SD/MMC interface. USB readers normally do not expose CID.	To połączenie nie udostępnia natywnego interfejsu SD/MMC. Typowe czytniki USB nie udostępniają CID.
+Card identification is not available on this operating system.	Odczyt danych identyfikacyjnych karty nie jest dostępny w tym systemie.
+The card changed or was removed. Refresh the list and try again.	Kartę wymieniono lub odłączono. Odśwież listę i spróbuj ponownie.
+Windows did not expose a usable SD/MMC volume for this card.	Windows nie udostępnił woluminu SD/MMC dla tej karty.
+The driver does not expose card identification through the supported interface.	Sterownik nie udostępnia danych identyfikacyjnych karty przez obsługiwany interfejs.
+The driver did not confirm the expected SD/MMC connection.	Sterownik nie potwierdził oczekiwanego połączenia SD/MMC.
+Windows provides only identification fields here, not the full CID register.	Windows udostępnia tu tylko wybrane pola identyfikacyjne, nie pełny rejestr CID.
+The driver denied access to card identification.	Sterownik odmówił dostępu do danych identyfikacyjnych karty.
+The data are invalid or the CID checksum and end bit could not be verified.	Dane są nieprawidłowe albo nie udało się potwierdzić sumy CRC i bitu końcowego CID.
+Card identification failed (system code {0}).	Nie udało się odczytać danych karty (kod systemowy {0}).
+Card identification failed.	Nie udało się odczytać danych karty.
+Pasted by user	Dane wklejone ręcznie
+Windows PnP (native SD)	Windows PnP (natywny interfejs SD)
+Linux sysfs (kernel)	Linux sysfs (jądro systemu)
+CID source: {0}	Źródło danych CID: {0}
+Full CID	Pełny CID
+CID bytes (unverified)	Bajty CID (niezweryfikowane)
+MID	MID
+Card maker	Producent karty
+Card product	Nazwa produktu
+Manufacture date	Data produkcji
+Untested	Nie sprawdzono
+Slightly changed	Częściowo zmieniono
+Old data	Stare dane
+Aliased	Zawinięcie adresu
+Corrupted	Uszkodzone
+Unreadable	Nieczytelne
+Read, contents not verified	Odczytano bez sprawdzenia zawartości
+Written, not yet verified	Zapisano, jeszcze nie sprawdzono
+Old data (write ignored)	Stare dane (zapis zignorowany)
+Aliased (wraparound)	Zawinięcie adresu (nadpisanie wcześniejszych danych)
+{0} cells, {1} per cell	{0} pól, po {1} na pole
+Read {0} MB/s, write {1} MB/s	Odczyt {0} MB/s, zapis {1} MB/s
+Read {0} MB/s	Odczyt {0} MB/s
+Write {0} MB/s	Zapis {0} MB/s
+stores data	zachowuje dane
+claimed	deklarowana
+Every probed position kept its data.	We wszystkich zbadanych miejscach dane pozostały poprawne.
+{0} % of the claimed size is real. Data written beyond {1} is lost or lands on earlier data (orange in the map).	Rzeczywista pojemność to {0}% deklarowanej. Zapis powyżej {1} powoduje utratę lub nadpisanie wcześniejszych danych (kolor pomarańczowy na mapie).

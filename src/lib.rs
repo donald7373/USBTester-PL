@@ -1,5 +1,6 @@
 pub mod app;
 pub mod backup;
+pub mod cid;
 pub mod cli;
 pub mod ctx;
 pub mod dev;
@@ -7,6 +8,7 @@ pub mod diagnose;
 pub mod engine;
 pub mod fix;
 pub mod flash;
+pub mod catalog;
 pub mod fulltest;
 pub mod ids;
 pub mod pattern;
@@ -23,3 +25,5 @@ pub mod gui;
 pub mod gui_kit;
 #[cfg(any(windows, target_os = "linux", target_os = "freebsd"))]
 pub mod gui_map;
+#[cfg(any(windows, target_os = "linux", target_os = "freebsd"))]
+mod l10n;

@@ -95,6 +95,14 @@ fn check_data_dir(p: &Path) -> io::Result<()> {
     Ok(())
 }
 
+/// Reserve a fresh directory. A collision, including a link, must fail closed.
+pub(crate) fn create_exclusive(dir: &Path) -> io::Result<()> {
+    check_data_dir(dir)?;
+    let parent = dir.parent().ok_or_else(|| io::Error::other("Missing parent"))?;
+    make_dir(parent)?;
+    std::fs::create_dir(dir)
+}
+
 /// Remove an owned test subfolder only after checking it and its parent.
 pub fn remove_data_dir(p: &Path) -> io::Result<()> {
     check_data_dir(p)?;
@@ -108,27 +116,60 @@ pub fn data_dir(root: &Path) -> PathBuf {
     root.join(DATA_DIR)
 }
 
-/// Save on the drive (file mode) and in platform::manifest_dir(), in case the drive loses
-/// it. Err: the local copy could not be kept.
+/// Always attempt both copies, even if the drive filled up or disconnected.
 pub fn save_manifest(m: &Manifest, dir: Option<&Path>) -> io::Result<()> {
-    let json = serde_json::to_string_pretty(m).unwrap();
-    if let Some(d) = dir {
-        if crate::dev::no_link(d).and_then(|_| crate::dev::no_link(&d.join(MANIFEST))).is_ok() {
-            let _ = std::fs::write(d.join(MANIFEST), &json);
-        }
-    }
-    let tag = match m.pattern {
-        Pattern::Seeded { tag } => tag,
-        Pattern::H2testw => 0,
-    };
-    std::fs::write(crate::platform::manifest_dir()?.join(format!("{tag:016x}.json")), &json)
+    let (drive, local) = save_copies(m, dir);
+    drive.and(local)
 }
 
-/// The first save of a test's manifest: say so if no local copy could be kept.
-fn first_manifest(m: &Manifest, dir: Option<&Path>, ctx: &Ctx) {
-    if let Err(e) = save_manifest(m, dir) {
+fn save_copies(m: &Manifest, dir: Option<&Path>) -> (io::Result<()>, io::Result<()>) {
+    save_with(m, dir, |mut file, bytes| std::io::Write::write_all(&mut file, bytes), crate::platform::manifest_dir)
+}
+
+fn save_with(
+    m: &Manifest, dir: Option<&Path>,
+    write: impl FnOnce(&std::fs::File, &[u8]) -> io::Result<()>,
+    local: impl FnOnce() -> io::Result<PathBuf>,
+) -> (io::Result<()>, io::Result<()>) {
+    let json = serde_json::to_string_pretty(m).unwrap();
+    let mut first = Some(write);
+    let mut publish = |d: &Path, name: &str| -> io::Result<()> {
+        crate::dev::no_link(d)?;
+        let path = d.join(name);
+        crate::dev::no_link(&path)?;
+        let tmp = d.join(format!(".manifest-{:016x}.tmp", new_tag()));
+        let mut options = std::fs::OpenOptions::new();
+        options.write(true).create_new(true);
+        #[cfg(windows)]
+        {
+            use std::os::windows::fs::OpenOptionsExt;
+            use windows_sys::Win32::{Foundation::GENERIC_WRITE, Storage::FileSystem::DELETE};
+            options.access_mode(GENERIC_WRITE | DELETE);
+        }
+        let mut file = options.open(&tmp)?;
+        let written = match first.take() {
+            Some(writer) => writer(&file, json.as_bytes()),
+            None => std::io::Write::write_all(&mut file, json.as_bytes()),
+        };
+        let result = written.and_then(|_| file.sync_all())
+            .and_then(|_| std::fs::rename(&tmp, path));
+        if result.is_err() {
+            let _ = crate::dev::remove_owned(&tmp, &file, || Ok(()));
+        }
+        result
+    };
+    let drive = dir.map_or(Ok(()), |d| publish(d, MANIFEST));
+    let tag = tag_of(m.pattern);
+    (drive, local().and_then(|d| publish(&d, &format!("{tag:016x}.json"))))
+}
+
+/// Do not start writing without a usable on-drive cleanup record.
+pub(crate) fn first_manifest(m: &Manifest, dir: Option<&Path>, ctx: &Ctx) -> io::Result<()> {
+    let (drive, local) = save_copies(m, dir);
+    if let Err(e) = local {
         ctx.log(format!("No local copy of the test record ({e}). \"Check saved test data\" may not find this test."));
     }
+    drive.map_err(|e| io::Error::other(format!("Cannot save the test record on the drive: {e}")))
 }
 
 /// The newest local manifest matching a volume or disk.
@@ -136,6 +177,7 @@ pub fn find_local_manifest(pred: impl Fn(&Manifest) -> bool) -> Option<Manifest>
     let mut v: Vec<Manifest> = std::fs::read_dir(crate::platform::manifest_dir().ok()?)
         .ok()?
         .flatten()
+        .filter(|e| e.path().extension().is_some_and(|ext| ext == "json"))
         .filter_map(|e| serde_json::from_slice::<Manifest>(&std::fs::read(e.path()).ok()?).ok())
         .filter(|m| pred(m))
         .collect();
@@ -147,26 +189,105 @@ pub fn load_manifest(path: &Path) -> io::Result<Manifest> {
     serde_json::from_slice(&std::fs::read(path)?).map_err(io::Error::other)
 }
 
+fn cleanup_file(path: &Path) -> io::Result<std::fs::File> {
+    let mut options = std::fs::OpenOptions::new();
+    options.read(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK);
+    }
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        use windows_sys::Win32::{Foundation::GENERIC_READ, Storage::FileSystem::{DELETE, FILE_FLAG_OPEN_REPARSE_POINT, FILE_SHARE_READ}};
+        options.access_mode(GENERIC_READ | DELETE).share_mode(FILE_SHARE_READ).custom_flags(FILE_FLAG_OPEN_REPARSE_POINT);
+    }
+    let file = options.open(path)?;
+    let meta = file.metadata()?;
+    #[cfg(windows)]
+    if std::os::windows::fs::MetadataExt::file_attributes(&meta) & 0x400 != 0 {
+        return Err(io::Error::other("Refusing to remove a reparse point"));
+    }
+    if !meta.is_file() { return Err(io::Error::other("Not a regular file")); }
+    Ok(file)
+}
+
 /// Delete FlashTester test data under `root`. Returns (files, bytes) removed.
 pub fn clean(root: &Path) -> io::Result<(u64, u64)> {
+    clean_with(root, || {})
+}
+
+fn clean_with(root: &Path, after_validation: impl FnOnce()) -> io::Result<(u64, u64)> {
     let dir = data_dir(root);
-    let (mut n, mut bytes) = (0, 0);
     crate::dev::no_link(&dir)?;
-    if !dir.exists() {
-        return Ok((0, 0));
-    }
-    for e in std::fs::read_dir(&dir)?.flatten() {
-        let p = e.path();
-        let ext = p.extension().and_then(|x| x.to_str()).unwrap_or("");
-        if p.is_dir() && matches!(p.file_name().and_then(|x| x.to_str()), Some("small" | "probe")) {
-            remove_data_dir(&p)?;
-            n += 1;
-        } else if matches!(ext, "ftd" | "ftp" | "ftc" | "fti") || p.file_name().and_then(|x| x.to_str()) == Some(MANIFEST) {
-            bytes += e.metadata().map(|m| m.len()).unwrap_or(0);
-            std::fs::remove_file(&p)?;
-            n += 1;
+    if !dir.try_exists()? { return Ok((0,0)); }
+    let mut files = Vec::new();
+    let mut manifest = None;
+    let refused = || io::Error::other(format!("Unrecognized or damaged test data in {}. Move it aside before retrying.",dir.display()));
+    // Validate the entire set before removing anything. Extensions alone are not evidence.
+    for entry in std::fs::read_dir(&dir)? {
+        let entry = entry?;
+        let name = entry.file_name().to_string_lossy().to_ascii_lowercase();
+        let path = entry.path();
+        if name == MANIFEST {
+            crate::dev::no_link(&path)?;
+            if manifest.is_some() || !entry.file_type()?.is_file() || entry.metadata()?.len()>1024*1024 { return Err(refused()); }
+            manifest = Some((cleanup_file(&path)?, path));
+        } else if let Some(num) = name.strip_suffix(".ftd")
+            && let Ok(index) = num.parse::<u64>()
+            && index > 0 && num == format!("{index:05}") {
+            crate::dev::no_link(&path)?;
+            if !entry.file_type()?.is_file() { return Err(refused()); }
+            let file = cleanup_file(&path)?;
+            let meta = file.metadata()?;
+            files.push((path,index-1,file,meta));
         }
     }
+    let Some((record, path)) = manifest else {
+        return if files.is_empty() { Ok((0,0)) } else { Err(refused()) };
+    };
+    let record_len = record.metadata()?.len();
+    if record_len > MIB { return Err(refused()); }
+    let mut contents = vec![0; record_len as usize];
+    if crate::dev::pread_full(&record, &mut contents, 0)? != contents.len() { return Err(refused()); }
+    let m: Manifest = serde_json::from_slice(&contents).map_err(|_| refused())?;
+    if !m.tool.starts_with("FlashTester ") || m.mode != "file" || m.file_size != crate::dev::FILE_SIZE
+        || !matches!(m.pattern, Pattern::Seeded { .. }) { return Err(refused()); }
+    let validate = |file: &std::fs::File, index: u64, meta: &std::fs::Metadata| -> io::Result<()> {
+        let off = index.checked_mul(m.file_size).ok_or_else(refused)?;
+        let now = file.metadata()?;
+        let len = meta.len();
+        if now.len() != len || now.modified().ok() != meta.modified().ok()
+            || len < 512 || len > m.file_size.min(m.bytes.saturating_sub(off)) { return Err(refused()); }
+        let mut sector = [0;512];
+        if crate::dev::pread_full(file, &mut sector, 0)? != sector.len() { return Err(refused()); }
+        let mut expected = [0;512];
+        m.pattern.fill(off,&mut expected);
+        if sector != expected { return Err(refused()); }
+        Ok(())
+    };
+    for (_,index,file,meta) in &files {
+        validate(file, *index, meta)?;
+    }
+    after_validation();
+    #[cfg(unix)]
+    crate::dev::check_identity(&path, &record)?;
+    let check_record = || {
+        let mut current = vec![0; contents.len()];
+        if record.metadata()?.len() != record_len || crate::dev::pread_full(&record, &mut current, 0)? != contents.len()
+            || current != contents { return Err(refused()); }
+        Ok(())
+    };
+    check_record()?;
+    let mut bytes = record_len;
+    let n = files.len() as u64 + 1;
+    for (p,index,file,meta) in files {
+        crate::dev::remove_owned(&p, &file, || validate(&file, index, &meta))?;
+        bytes = bytes.saturating_add(meta.len());
+    }
+    crate::dev::remove_owned(&path, &record, check_record)?;
+    drop(record);
     let _ = std::fs::remove_dir(&dir);
     Ok((n, bytes))
 }
@@ -178,8 +299,15 @@ fn open_dev(w: &Where, len: u64, write: bool) -> io::Result<Box<dyn Dev>> {
     })
 }
 
-/// Create the data folder, remove old test data, write the manifest; returns the planned length.
-fn prepare(w: &Where, o: &TestOpts, pat: Pattern, ctx: &Ctx) -> io::Result<(Box<dyn Dev>, u64)> {
+fn planned_bytes(requested: Option<u64>, free: u64) -> u64 {
+    // Leave room for the sibling manifest and Unix cleanup directory. This
+    // is best effort: another writer can still consume the remaining space.
+    let available = free.saturating_sub(256 * 1024);
+    requested.unwrap_or(u64::MAX).min(available) / MIB * MIB
+}
+
+/// Keep the planned record in memory even if the local copy was unavailable.
+fn prepare(w: &Where, o: &TestOpts, pat: Pattern, ctx: &Ctx) -> io::Result<(Box<dyn Dev>, Manifest)> {
     match w {
         Where::Dir { root, vol, disk } => {
             let dir = data_dir(root);
@@ -201,12 +329,12 @@ fn prepare(w: &Where, o: &TestOpts, pat: Pattern, ctx: &Ctx) -> io::Result<(Box<
                 disk_id: disk.as_ref().map(|d| d.id.clone()),
                 claimed: vol.size,
             };
-            first_manifest(&m, Some(&dir), ctx);
+            first_manifest(&m, Some(&dir), ctx)?;
             let free = crate::platform::free_space(root)?;
-            let len = o.size.unwrap_or(u64::MAX).min(free) / MIB * MIB;
+            let len = planned_bytes(o.size, free);
             m.bytes = len;
-            let _ = save_manifest(&m, Some(&dir));
-            Ok((open_dev(w, len, true)?, len))
+            first_manifest(&m, Some(&dir), ctx)?;
+            Ok((open_dev(w, len, true)?, m))
         }
         Where::Disk(d) => {
             let dev = open_dev(w, 0, true)?;
@@ -224,22 +352,24 @@ fn prepare(w: &Where, o: &TestOpts, pat: Pattern, ctx: &Ctx) -> io::Result<(Box<
                 disk_id: Some(d.id.clone()),
                 claimed: d.size,
             };
-            first_manifest(&m, None, ctx);
-            Ok((dev, len))
+            first_manifest(&m, None, ctx)?;
+            Ok((dev, m))
         }
     }
 }
 
-fn finish_manifest(w: &Where, pat: Pattern, end: u64, complete: bool) {
-    let pred = |m: &Manifest| m.pattern == pat;
-    if let Some(mut m) = find_local_manifest(pred) {
-        m.bytes = end;
-        m.complete = complete;
-        let dir = match w {
-            Where::Dir { root, .. } => Some(data_dir(root)),
-            _ => None,
-        };
-        let _ = save_manifest(&m, dir.as_deref());
+fn finish_manifest(w: &Where, m: &Manifest, rep: &mut Report, ctx: &Ctx) {
+    let dir = match w {
+        Where::Dir { root, .. } => Some(data_dir(root)),
+        _ => None,
+    };
+    let (drive, local) = save_copies(m, dir.as_deref());
+    for (result, location) in [(drive, "on-drive"), (local, "local")] {
+        if let Err(e) = result {
+            let warning = format!("Cannot update the {location} test record: {e}");
+            ctx.log(warning.clone());
+            rep.warnings.push(warning);
+        }
     }
 }
 
@@ -277,13 +407,14 @@ pub fn run_test(w: &Where, o: &TestOpts, ctx: &Ctx) -> Report {
         if o.passes != 1 {
             ctx.log(format!("Pass {pass}{}", if o.passes > 1 { format!(" of {}", o.passes) } else { String::new() }));
         }
-        let (mut dev, len) = match prepare(w, o, pat, ctx) {
+        let (mut dev, mut manifest) = match prepare(w, o, pat, ctx) {
             Ok(x) => x,
             Err(e) => {
                 rep.set(Status::Error, format!("Cannot start: {e}"));
                 break;
             }
         };
+        let len = manifest.bytes;
         if len < MIB {
             rep.set(Status::Error, "Not enough free space to test (less than 1 MB).");
             break;
@@ -300,7 +431,9 @@ pub fn run_test(w: &Where, o: &TestOpts, ctx: &Ctx) -> Report {
         let early = o.early_abort.then(|| EarlyCheck { every: GIB.min((len / 8).max(64 * MIB)), samples: 64 });
         let wr = write_pass(dev.as_mut(), pat, 0, len, o.block, ctx, early.as_ref());
         let end = wr.end;
-        finish_manifest(w, pat, end, matches!(wr.stop, Stop::Done | Stop::DiskFull));
+        manifest.bytes = end;
+        manifest.complete = matches!(wr.stop, Stop::Done | Stop::DiskFull);
+        finish_manifest(w, &manifest, &mut rep, ctx);
         rep.tested = rep.tested.max(end);
         let wstop = wr.stop.clone();
         rep.write.push(wr);
@@ -342,8 +475,11 @@ pub fn run_test(w: &Where, o: &TestOpts, ctx: &Ctx) -> Report {
     }
     if !o.keep && rep.verdict.status == Status::Ok {
         if let Where::Dir { root, .. } = w {
-            let _ = clean(root);
-            rep.notes.push("Test data deleted.".into());
+            match clean(root) {
+                Ok((n,_)) if n>0 => rep.notes.push("Test data deleted.".into()),
+                Ok(_) => rep.warnings.push("No matching test files found for cleanup.".into()),
+                Err(e) => rep.warnings.push(format!("Test cleanup did not complete: {e}")),
+            }
         }
     } else if let Where::Dir { root, .. } = w
         && rep.tested > 0 {
@@ -545,6 +681,130 @@ mod tests {
     use crate::ctx::Ctx;
     use crate::dev::{MemDev, SimMode};
     use crate::engine::{verify_pass, write_pass};
+
+    fn fixture() -> (PathBuf, Manifest) {
+        let root = std::env::temp_dir().join(format!("ft-{:016x}", new_tag()));
+        let dir = data_dir(&root);
+        std::fs::create_dir_all(&dir).unwrap();
+        let m = Manifest {
+            tool: crate::report::tool_name(), created: crate::engine::now(), mode: "file".into(),
+            pattern: Pattern::Seeded { tag: 42 }, bytes: MIB, complete: false,
+            file_size: crate::dev::FILE_SIZE, volume_guid: None, disk_instance: None,
+            disk_id: None, claimed: MIB,
+        };
+        let mut sector = [0; 512];
+        m.pattern.fill(0, &mut sector);
+        std::fs::write(dir.join("00001.ftd"), sector).unwrap();
+        std::fs::write(dir.join(MANIFEST), serde_json::to_vec(&m).unwrap()).unwrap();
+        (root, m)
+    }
+
+    #[test]
+    fn clean_protects_validated_names() {
+        for name in ["00001.ftd", MANIFEST] {
+            let (root, _) = fixture();
+            let path = data_dir(&root).join(name);
+            #[cfg(unix)]
+            let original = std::fs::read(&path).unwrap();
+            let result = clean_with(&root, || {
+                let moved = std::fs::rename(&path, root.join("old"));
+                #[cfg(windows)]
+                assert!(moved.is_err(), "validated handle must deny replacement");
+                #[cfg(unix)]
+                {
+                    moved.unwrap();
+                    std::fs::write(&path, &original).unwrap(); // identical bytes, new inode
+                }
+            });
+            #[cfg(unix)]
+            let protected = result.is_err() && std::fs::read(path).ok() == Some(original);
+            #[cfg(windows)]
+            let protected = result.is_ok();
+            std::fs::remove_dir_all(root).unwrap();
+            assert!(protected, "removed replacement: {name}");
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn clean_protects_changed_contents() {
+        for name in ["00001.ftd", MANIFEST] {
+            let (root, _) = fixture();
+            let path = data_dir(&root).join(name);
+            let changed = vec![9; path.metadata().unwrap().len() as usize];
+            let result = clean_with(&root, || std::fs::write(&path, &changed).unwrap());
+            let protected = result.is_err() && std::fs::read(path).ok() == Some(changed);
+            std::fs::remove_dir_all(root).unwrap();
+            assert!(protected, "removed modified file: {name}");
+        }
+    }
+
+    #[test]
+    fn manifest_reserves_space_for_publication_and_cleanup() {
+        assert!(planned_bytes(None, 16 * MIB) < 16 * MIB);
+        assert_eq!(planned_bytes(Some(8 * MIB), 16 * MIB), 8 * MIB);
+        assert_eq!(planned_bytes(None, 0), 0);
+    }
+
+    #[test]
+    fn manifest_local_short_write_preserves_previous() {
+        let (root,m) = fixture();
+        let path = root.join("000000000000002a.json");
+        std::fs::write(&path,b"previous").unwrap();
+        let (_,local) = save_with(&m,None,|mut file,bytes| {
+            std::io::Write::write_all(&mut file,&bytes[..8])?;
+            Err(io::Error::from(io::ErrorKind::StorageFull))
+        },|| Ok(root.clone()));
+        let kept = std::fs::read(path).unwrap();
+        std::fs::remove_dir_all(root).unwrap();
+        assert!(local.is_err() && kept == b"previous");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn cleanup_directory_swap_keeps_replacement() {
+        let (root,_) = fixture();
+        let path = root.join("owned");
+        let file = std::fs::File::create(&path).unwrap();
+        let mut decoy = PathBuf::new();
+        let result = crate::dev::remove_owned(&path,&file,|| {
+            let private = std::fs::read_dir(&root)?.flatten().find(|e| e.file_name().to_string_lossy().starts_with(".ft-")).unwrap().path();
+            std::fs::rename(&private,root.join("renamed"))?;
+            std::fs::create_dir(&private)?;
+            decoy = private.join("data");
+            std::fs::write(&decoy,b"keep")
+        });
+        let kept = std::fs::read(decoy).unwrap_or_default();
+        std::fs::remove_dir_all(root).unwrap();
+        assert!(result.is_ok() && kept == b"keep");
+    }
+
+    #[test]
+    fn manifest_enospc_keeps_cleanup_record_and_updates_local() {
+        let (root, mut m) = fixture();
+        let dir = data_dir(&root);
+        let before = std::fs::read(dir.join(MANIFEST)).unwrap();
+        m.bytes = 512;
+        m.complete = true;
+        let (result, local_result) = save_with(&m, Some(&dir), |mut file, bytes| {
+            std::io::Write::write_all(&mut file, &bytes[..12])?;
+            #[cfg(unix)]
+            let code = libc::ENOSPC;
+            #[cfg(windows)]
+            let code = 112;
+            Err(io::Error::from_raw_os_error(code))
+        }, || Ok(root.clone()));
+        local_result.unwrap();
+        let after = std::fs::read(dir.join(MANIFEST)).unwrap();
+        let local = load_manifest(&root.join("000000000000002a.json")).unwrap();
+        let cleaned = clean(&root);
+        let gone = !dir.exists();
+        std::fs::remove_dir_all(root).unwrap();
+        assert!(after == before, "on-drive manifest was truncated");
+        assert!(crate::dev::is_disk_full(&result.unwrap_err()));
+        assert!(local.complete && local.bytes == 512);
+        assert!(gone && cleaned.unwrap().0 == 2);
+    }
 
     fn judged(real: u64, claimed: u64, mode: SimMode, corrupt_at: Option<u64>) -> Report {
         let ctx = Ctx::new();

@@ -25,6 +25,8 @@ use std::path::Path;
 use std::path::PathBuf;
 #[cfg(any(target_os = "linux", target_os = "freebsd"))]
 use std::process::Command;
+#[cfg(any(windows, target_os = "linux", target_os = "freebsd"))]
+use crate::l10n::Locale;
 
 #[cfg(windows)]
 mod windows;
@@ -139,6 +141,9 @@ pub struct DiskInfo {
     pub protected: Option<String>,
     /// Stable device identity: Windows PnP instance id, Linux sysfs device path.
     pub instance_id: String,
+    /// Kernel disk-generation counter, when available. Not a serial number.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub disk_seq: Option<u64>,
     /// Reason the serial looks like a placeholder.
     pub placeholder_serial: Option<String>,
     /// NVMe controller by PCI ID, or a labelled USB chip/family hint. A USB ID does
@@ -180,16 +185,58 @@ fn chip_details_show_only_supported_evidence() {
     d.product="SM3267AB NAND:ADD310A63400".into();
     let lines=format!("{:?}",d.details());
     assert!(lines.contains("H27U8G8F2M") && lines.contains("SLC") && !lines.contains("H27U8G8F2MTR"));
-    assert!(lines.contains("Model z opisu"));
+    assert!(lines.contains("Model from descriptor"));
     d.product="USB ADD310A63400".into();
     assert!(!format!("{:?}",d.details()).contains("SLC"));
 }
 
 impl DiskInfo {
+    pub fn flash_type(&self, manual: &str, english: bool) -> String {
+        let msg = |pl: &'static str, en: &'static str| if english { en } else { pl };
+        if !manual.trim().is_empty() {
+            let (value,_) = crate::catalog::lookup(manual, english).unwrap_or_else(|| crate::catalog::not_found(english));
+            return format!("{value} ({})", msg("ręcznie, katalog", "manual catalog lookup"));
+        }
+        let usb = self.usb.as_ref().map(|u| u.product.as_str()).unwrap_or_default();
+        let desc = format!("{} {} {}", self.product, self.revision, usb).to_ascii_uppercase();
+        let mut hints = std::collections::BTreeSet::new();
+        for word in desc.split_ascii_whitespace() {
+            if let Some(model) = crate::catalog::model(word, english) { hints.insert(format!("{model} ({})",msg("model z opisu", "model from descriptor"))); }
+            if let Some(id) = word.strip_prefix("NAND:").or_else(|| word.strip_prefix("FLASHID=")) {
+                if let Some((s,_)) = crate::catalog::lookup(id, english) { hints.insert(format!("{s} ({})", msg("ID z opisu", "ID from descriptor"))); }
+            }
+        }
+        let norm = desc.replace(['-', '_', '/', '(', ')', '[', ']', ',']," ");
+        let words: Vec<_> = norm.split_whitespace().collect();
+        let mut cells=std::collections::BTreeSet::new();
+        for (i,&word) in words.iter().enumerate() {
+            let prev=i.checked_sub(1).map(|p| words[p]).unwrap_or("");
+            match word {
+                "NAND" | "NOR" if matches!(prev,"SPI"|"QSPI"|"OSPI"|"3D"|"2D"|"V"|"PARALLEL") => { hints.insert(format!("{prev} {word}")); },
+                "SPINAND" | "SPINOR" => { hints.insert(format!("SPI {}",&word[3..])); },
+                "NAND" | "NOR" | "UFS" | "SD" | "SDXC" | "SDHC" | "MICROSD" | "ONENAND" | "INAND" => { hints.insert(word.into()); },
+                "EMMC" => { hints.insert("eMMC".into()); },
+                "PSLC" => { hints.insert(msg("pSLC (tryb)", "pSLC (mode)").into()); },
+                "EMLC" => { cells.insert("eMLC".to_owned()); },
+                "SLC" | "MLC" | "TLC" | "QLC" | "PLC" if words.get(i+1)==Some(&"CACHE") => { hints.insert(format!("{word} {}", msg("– bufor", "cache"))); },
+                "SLC" | "MLC" | "TLC" | "QLC" | "PLC" => { cells.insert(if matches!(prev,"3D"|"2D") {format!("{prev} {word}")} else {word.into()}); },
+                _ => {}
+            }
+        }
+        if hints.is_empty() && cells.is_empty() { return msg("nieustalony — brak Flash ID i typu w opisie", "unknown — no Flash ID or type in descriptor").into(); }
+        let ambiguous = cells.len()>1;
+        let note = if ambiguous { msg("niejednoznaczny", "ambiguous") } else { msg("opis, niepotwierdzony", "descriptor, unconfirmed") };
+        hints.extend(cells);
+        format!("{} ({note})",hints.into_iter().collect::<Vec<_>>().join(" / "))
+    }
+
     /// OS-reported identity and labelled hints; no vendor commands are sent.
-    pub fn details(&self) -> Vec<(String, String)> {
+    pub fn details(&self) -> Vec<(String, String)> { self.details_locale(false) }
+
+    pub fn details_locale(&self, english: bool) -> Vec<(String, String)> {
         let mut rows: Vec<(String, String)> = [
             ("Device", self.name()), ("Serial number", self.serial.clone()),
+            ("Flash memory type", self.flash_type("", english)),
             ("Firmware", self.revision.clone()), ("Controller / hint", self.controller.clone()),
             ("Reported capacity", format!("{} ({} bytes)", crate::report::size(self.size), self.size)),
             ("Connection", self.bus.clone()), ("Sector size", format!("{} bytes", self.sector_size)),
@@ -199,12 +246,13 @@ impl DiskInfo {
         let description = format!("{} {} {}", self.product, self.revision, usb_name).to_ascii_uppercase();
         for token in description.split_ascii_whitespace() {
             if let Some(id) = token.strip_prefix("NAND:").or_else(|| token.strip_prefix("FLASHID=")) {
-                rows.push(("NAND z opisu (niepotwierdzone)".into(), crate::flash::chip_summary(id)));
+                let details = crate::catalog::lookup(id, english).unwrap_or_else(|| crate::catalog::not_found(english)).1;
+                rows.push(("Flash ID from descriptor (unconfirmed)".into(), details));
             }
             if ["SM3", "PS2", "AU6", "CBM", "IS9"].iter().any(|prefix| token.strip_prefix(prefix).is_some_and(|s| {
                 (3..=9).contains(&s.len()) && s.as_bytes()[..3].iter().all(u8::is_ascii_digit) && s.bytes().all(|b| b.is_ascii_alphanumeric())
             })) {
-                rows.push(("Model z opisu (niepotwierdzony)".into(),token.to_owned()));
+                rows.push(("Model from descriptor (unconfirmed)".into(),token.to_owned()));
             }
         }
         if let Some(u) = &self.usb {
@@ -351,10 +399,22 @@ fn refuse_protected(p: &Path, v: &VolumeInfo) -> Result<(), String> {
     let prot = protected_disks().map_err(|e| format!("cannot identify the system disk ({e}); refusing"))?;
     for e in &v.extents {
         if let Some(why) = prot.get(&e.0) {
-            return Err(format!("{} is on disk {} which is protected: {why}. This operation is not allowed.", p.display(), e.0));
+            return Err(protected_volume_text(p, &e.0, why));
         }
     }
     Ok(())
+}
+
+fn protected_volume_text(path: &Path, disk: &str, reason: &str) -> String {
+    use crate::l10n::{message, trf};
+    trf("{0} is on disk {1} which is protected: {2}. This operation is not allowed.", &[&path.display().to_string(), disk, &message(reason)])
+}
+
+#[test]
+fn protected_volume_message_preserves_paths_with_template_delimiters() {
+    let path = Path::new("/media/label is on disk backup");
+    let _locale = crate::l10n::activate(crate::l10n::Locale::Pl);
+    assert_eq!(protected_volume_text(path, "7", "reason"), "/media/label is on disk backup znajduje się na chronionym dysku 7: reason. Ta operacja jest niedozwolona.");
 }
 
 #[cfg(unix)]
@@ -563,21 +623,34 @@ pub fn open_file(p: &Path) -> io::Result<()> {
     Command::new("xdg-open").arg(std::path::absolute(p)?).spawn().map(|_| ())
 }
 
+#[cfg(any(windows, target_os = "linux", target_os = "freebsd"))]
+fn gui_relaunch_args(language: Locale) -> [&'static str; 3] {
+    ["gui", "--language", language.code()]
+}
+
+#[cfg(any(target_os = "linux", target_os = "freebsd"))]
+fn root_gui_args(exe: PathBuf, display: String, xauth: Option<PathBuf>, language: Locale) -> Vec<std::ffi::OsString> {
+    let mut args = vec![exe.into_os_string()];
+    args.extend(gui_relaunch_args(language).map(std::ffi::OsString::from));
+    args.extend(["--display".into(), display.into()]);
+    if let Some(x) = xauth {
+        args.extend(["--xauthority".into(), x.into_os_string()]);
+    }
+    args
+}
+
 /// Start this exe's GUI as root through pkexec (polkit asks for the password). The
 /// root copy connects to the caller's X display with the caller's X cookie; pkexec
 /// clears the environment, so both go in as arguments (sudo and doas reset them too,
 /// so the fallback hint spells them out). The caller must stay alive until pkexec
 /// exits: pkexec refuses to serve a dead parent.
 #[cfg(any(target_os = "linux", target_os = "freebsd"))]
-pub fn relaunch_root() -> Result<std::process::Child, String> {
+pub(crate) fn relaunch_root(language: Locale) -> Result<std::process::Child, String> {
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
     let display = std::env::var("DISPLAY").map_err(|_| "DISPLAY is not set.".to_string())?;
-    let mut args = vec![exe.into_os_string(), "gui".into(), "--display".into(), display.into()];
     // Absolute: pkexec runs the root copy from root's home.
     let xauth = std::env::var_os("XAUTHORITY").map(PathBuf::from).or_else(|| std::env::var_os("HOME").map(|h| Path::new(&h).join(".Xauthority")));
-    if let Some(x) = xauth.filter(|x| x.is_file()).and_then(|x| std::path::absolute(x).ok()) {
-        args.extend(["--xauthority".into(), x.into_os_string()]);
-    }
+    let args = root_gui_args(exe, display, xauth.filter(|x| x.is_file()).and_then(|x| std::path::absolute(x).ok()), language);
     Command::new("pkexec").args(&args).spawn().map_err(|e| {
         let quote = |a: &std::ffi::OsString| {
             let a = a.to_string_lossy();
@@ -592,6 +665,24 @@ pub fn relaunch_root() -> Result<std::process::Child, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(any(windows, target_os = "linux", target_os = "freebsd"))]
+    #[test]
+    fn gui_relaunch_arguments_are_fixed_for_both_languages() {
+        assert_eq!(gui_relaunch_args(Locale::Pl).join(" "), "gui --language pl");
+        assert_eq!(gui_relaunch_args(Locale::En).join(" "), "gui --language en");
+    }
+
+    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+    #[test]
+    fn root_gui_arguments_preserve_display_and_optional_cookie_as_distinct_args() {
+        let exe = "/path with spaces/USBTester PL";
+        let cookie = "/path with spaces/.Xauthority";
+        assert_eq!(root_gui_args(exe.into(), ":5".into(), Some(cookie.into()), Locale::En),
+            [exe, "gui", "--language", "en", "--display", ":5", "--xauthority", cookie]);
+        assert_eq!(root_gui_args(exe.into(), ":6".into(), None, Locale::Pl),
+            [exe, "gui", "--language", "pl", "--display", ":6"]);
+    }
 
     #[test]
     fn bcd_and_id_text() {

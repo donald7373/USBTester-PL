@@ -355,10 +355,106 @@ fn usb_db_names(vid: &str, pid: &str, majmin: &str) -> (String, String) {
     (get("ID_VENDOR_FROM_DATABASE"), get("ID_MODEL_FROM_DATABASE"))
 }
 
+pub(crate) fn read_native_cid(disk: &DiskInfo) -> Result<crate::cid::CidRead, crate::cid::CidError> {
+    read_native_cid_at(disk, Path::new("/sys/block"))
+}
+
+fn read_native_cid_at(disk: &DiskInfo, sys_block: &Path) -> Result<crate::cid::CidRead, crate::cid::CidError> {
+    use crate::cid::{CidError, decode_sd, parse_sysfs_hex, sysfs_result};
+
+    let valid_name = disk.id.strip_prefix("mmcblk").is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()));
+    if !valid_name || !matches!(disk.bus.as_str(), "SD" | "SDcombo" | "MMC") {
+        return Err(CidError::UnsupportedBus);
+    }
+    let io_status = |err: io::Error, missing| match err.kind() {
+        io::ErrorKind::NotFound => missing,
+        io::ErrorKind::PermissionDenied => CidError::AccessDenied,
+        io::ErrorKind::InvalidData => CidError::InvalidResponse,
+        _ => CidError::Io(err.raw_os_error()),
+    };
+    let block = sys_block.join(&disk.id);
+    let seq = disk.disk_seq.ok_or(CidError::UnsupportedDriver)?;
+    let check_block = || {
+        let current = block.canonicalize().map_err(|e| io_status(e, CidError::DeviceChanged))?;
+        if current != Path::new(&disk.instance_id) || disk.path != format!("/dev/{}", disk.id)
+            || read(block.join("diskseq")).parse::<u64>().ok() != Some(seq)
+        {
+            return Err(CidError::DeviceChanged);
+        }
+        Ok(())
+    };
+    check_block()?;
+    let device = block.join("device");
+    // Pin the MMC device directory once so a hotplug cannot mix records from
+    // two different cards in one result, even if Linux recycles mmcblkN/RCA.
+    let fd = OpenOptions::new().read(true).custom_flags(libc::O_DIRECTORY).open(&device)
+        .map_err(|e| io_status(e, CidError::DeviceChanged))?;
+    let pinned = PathBuf::from(format!("/proc/self/fd/{}", fd.as_raw_fd()));
+    let value = |name| std::fs::read_to_string(pinned.join(name));
+    let kind = value("type").map_err(|e| io_status(e, CidError::DeviceChanged))?;
+    if kind.trim_ascii() != disk.bus {
+        return Err(CidError::DeviceChanged);
+    }
+    if let Some(expected) = disk.card.as_ref().map(|c| &c.serial).filter(|s| !s.is_empty()) {
+        let serial = value("serial").map_err(|e| io_status(e, CidError::DeviceChanged))?;
+        if !serial.trim_ascii().eq_ignore_ascii_case(expected) {
+            return Err(CidError::DeviceChanged);
+        }
+    }
+    // Kernel Documentation/driver-api/mmc/mmc-dev-attrs.rst: `cid` is the
+    // cached raw register; do not send an MMC ioctl to reread it on a live card.
+    let raw = parse_sysfs_hex(&value("cid").map_err(|e| io_status(e, CidError::KernelCidUnavailable))?)?;
+    let card = if kind.trim_ascii() == "MMC" {
+        // Linux decodes legacy MMC vs. eMMC CID layout using CSD version and
+        // adjusts the manufacturing year using the EXT_CSD revision.
+        card_info(&pinned).ok_or(CidError::InvalidResponse)?
+    } else {
+        decode_sd(&raw)
+    };
+    let a = fd.metadata().map_err(|e| io_status(e, CidError::DeviceChanged))?;
+    let b = device.metadata().map_err(|e| io_status(e, CidError::DeviceChanged))?;
+    if (a.dev(), a.ino()) != (b.dev(), b.ino()) {
+        return Err(CidError::DeviceChanged);
+    }
+    check_block()?;
+    Ok(sysfs_result(raw, card))
+}
+
+#[test]
+fn native_cid_reads_the_selected_sysfs_card_and_rejects_replacement() {
+    let root = std::env::temp_dir().join(format!("ft-test-cid-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    let sys = root.join("mmcblk4");
+    std::fs::create_dir_all(sys.join("device")).unwrap();
+    std::fs::write(sys.join("diskseq"), "71\n").unwrap();
+    std::fs::write(sys.join("device/type"), "SD\n").unwrap();
+    std::fs::write(sys.join("device/cid"), "1b534d4544345154621234abcd012b0b\n").unwrap();
+    std::fs::write(sys.join("device/serial"), "0x1234abcd\n").unwrap();
+    let mut disk = DiskInfo {
+        id: "mmcblk4".into(), bus: "SD".into(), path: "/dev/mmcblk4".into(),
+        instance_id: sys.canonicalize().unwrap().to_string_lossy().into_owned(),
+        disk_seq: Some(71),
+        card: Some(CardInfo { serial: "0x1234abcd".into(), ..Default::default() }),
+        ..Default::default()
+    };
+    assert!(matches!(read_native_cid_at(&disk, &root), Ok(crate::cid::CidRead::Full { .. })));
+    std::fs::write(sys.join("diskseq"), "72\n").unwrap();
+    assert!(matches!(read_native_cid_at(&disk, &root), Err(crate::cid::CidError::DeviceChanged)));
+    std::fs::write(sys.join("diskseq"), "71\n").unwrap();
+    std::fs::remove_file(sys.join("device/cid")).unwrap();
+    assert!(matches!(read_native_cid_at(&disk, &root), Err(crate::cid::CidError::KernelCidUnavailable)));
+    std::fs::write(sys.join("device/serial"), "0x00112233\n").unwrap();
+    assert!(matches!(read_native_cid_at(&disk, &root), Err(crate::cid::CidError::DeviceChanged)));
+    disk.id = "../mmcblk4".into();
+    assert!(matches!(read_native_cid_at(&disk, &root), Err(crate::cid::CidError::UnsupportedBus)));
+    std::fs::remove_dir_all(root).unwrap();
+}
+
 /// The CID register of an SD or MMC card (sysfs of the mmc card device).
 fn card_info(dev: &Path) -> Option<CardInfo> {
     let kind = read(dev.join("type"));
-    if kind != "SD" && kind != "MMC" {
+    let is_sd = matches!(kind.as_str(), "SD" | "SDcombo");
+    if !is_sd && kind != "MMC" {
         return None;
     }
     let hex = |f: &str| u32::from_str_radix(read(dev.join(f)).trim_start_matches("0x"), 16).ok();
@@ -366,9 +462,9 @@ fn card_info(dev: &Path) -> Option<CardInfo> {
     // SD cards carry two ASCII letters ("SM"); eMMC a one-byte OEM id.
     let oid = hex("oemid").unwrap_or(0);
     let letters = [(oid >> 8) as u8, oid as u8];
-    let oem = if kind == "SD" && letters.iter().all(|c| c.is_ascii_graphic()) { String::from_utf8_lossy(&letters).to_string() } else { format!("0x{oid:02X}") };
+    let oem = if is_sd && letters.iter().all(|c| c.is_ascii_graphic()) { String::from_utf8_lossy(&letters).to_string() } else { format!("0x{oid:02X}") };
     Some(CardInfo {
-        maker: crate::ids::card_maker(kind == "SD", mid).unwrap_or("").to_string(),
+        maker: crate::ids::card_maker(is_sd, mid).unwrap_or("").to_string(),
         kind,
         mid,
         oem,
@@ -456,6 +552,9 @@ fn volume(disk: &str, part: &str, ms: &[Mount]) -> VolumeInfo {
 
 fn disk_info(name: &str, ms: &[Mount]) -> Option<DiskInfo> {
     let sys = PathBuf::from(format!("/sys/block/{name}"));
+    let mmc = name.starts_with("mmcblk");
+    let seq = || read(sys.join("diskseq")).parse::<u64>().ok();
+    let before = if mmc { seq() } else { None };
     let size = num(sys.join("size")) * 512;
     if size == 0 {
         return None;
@@ -513,7 +612,7 @@ fn disk_info(name: &str, ms: &[Mount]) -> Option<DiskInfo> {
             d.controller = crate::ids::nvme_controller(&read(pci.join("vendor")), &read(pci.join("device")));
         }
     }
-    if name.starts_with("mmcblk") {
+    if mmc {
         d.card = card_info(&sys.join("device"));
     }
     d.placeholder_serial = super::suspicious_serial(&d);
@@ -524,6 +623,10 @@ fn disk_info(name: &str, ms: &[Mount]) -> Option<DiskInfo> {
     let whole_mounted = ms.iter().any(|m| m.source == d.path);
     if whole_mounted || (parts.is_empty() && (u.contains_key("ID_FS_TYPE") || sniff_fs(&d.path).is_some())) {
         d.volumes.push(volume(name, name, ms));
+    }
+    if mmc {
+        if seq() != before { return None; }
+        d.disk_seq = before;
     }
     Some(d)
 }

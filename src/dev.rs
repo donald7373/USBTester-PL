@@ -233,26 +233,104 @@ impl Dev for IoHandle {
     fn flush(&mut self) -> io::Result<()> { if self.writable { self.file.sync_all() } else { Ok(()) } }
 }
 
+/// Delete through the validated handle, never by reopening the public name.
+#[cfg(windows)]
+pub(crate) fn remove_owned(_path: &Path, f: &File, check: impl FnOnce() -> io::Result<()>) -> io::Result<()> {
+    use std::os::windows::io::AsRawHandle;
+    use windows_sys::Win32::Storage::FileSystem::{FILE_DISPOSITION_INFO, FileDispositionInfo, SetFileInformationByHandle};
+    check()?;
+    let info = FILE_DISPOSITION_INFO { DeleteFile: true };
+    let ok = unsafe { SetFileInformationByHandle(f.as_raw_handle(), FileDispositionInfo,
+        (&raw const info).cast(), size_of::<FILE_DISPOSITION_INFO>() as u32) };
+    if ok == 0 { return Err(io::Error::last_os_error()); }
+    Ok(())
+}
+
+#[cfg(unix)]
+pub(crate) fn check_identity(path: &Path, f: &File) -> io::Result<()> {
+    use std::os::unix::fs::MetadataExt;
+    let owned = f.metadata()?;
+    let current = std::fs::symlink_metadata(path)?;
+    if (owned.dev(), owned.ino()) != (current.dev(), current.ino()) {
+        return Err(io::Error::other("test file was replaced; refusing removal"));
+    }
+    Ok(())
+}
+
+/// Unix has no unlink-by-handle. Claim the name first, then compare against
+/// the still-open inode. Never unlink the public path, even on rollback.
+#[cfg(unix)]
+pub(crate) fn remove_owned(path: &Path, f: &File, check: impl FnOnce() -> io::Result<()>) -> io::Result<()> {
+    use std::os::unix::fs::DirBuilderExt;
+    let private = path.with_file_name(format!(".ft-{:016x}", crate::pattern::new_tag()));
+    std::fs::DirBuilder::new().mode(0o700).create(&private)?;
+    use std::os::{fd::AsRawFd, unix::fs::{MetadataExt, OpenOptionsExt}};
+    // Pin the quarantine directory even when its public name changes.
+    let dir = std::fs::OpenOptions::new().read(true)
+        .custom_flags(libc::O_DIRECTORY | libc::O_NOFOLLOW).open(&private)?;
+    let meta = dir.metadata()?;
+    if meta.uid() != unsafe { libc::geteuid() } || meta.mode() & 0o077 != 0 {
+        return Err(io::Error::other("unsafe cleanup directory permissions"));
+    }
+    let fd = dir.as_raw_fd();
+    let source = std::ffi::CString::new(path.as_os_str().as_encoded_bytes())?;
+    let name = c"data".as_ptr();
+    let moved = private.join("data");
+    let checked = |rc: i32| if rc == 0 { Ok(()) } else { Err(io::Error::last_os_error()) };
+    let unlink = || checked(unsafe { libc::unlinkat(fd, name, 0) });
+    let result = checked(unsafe { libc::renameat(libc::AT_FDCWD, source.as_ptr(), fd, name) }).and_then(|_| {
+        let removal = check().and_then(|_| {
+            let mut stat = std::mem::MaybeUninit::<libc::stat>::uninit();
+            checked(unsafe { libc::fstatat(fd, name, stat.as_mut_ptr(), libc::AT_SYMLINK_NOFOLLOW) })?;
+            let current = unsafe { stat.assume_init() };
+            let owned = f.metadata()?;
+            if (owned.dev(), owned.ino()) != (current.st_dev as u64, current.st_ino as u64) {
+                return Err(io::Error::other("test file was replaced; refusing removal"));
+            }
+            unlink()
+        });
+        removal.map_err(|e| {
+            // A hard link restores the original name only if still vacant.
+            // If unavailable (e.g. FAT), leave the object and report its path.
+            if unsafe { libc::linkat(fd, name, libc::AT_FDCWD, source.as_ptr(), 0) } == 0 && unlink().is_ok() {
+                e
+            } else {
+                io::Error::other(format!("{e}; preserved at {}", moved.display()))
+            }
+        })
+    });
+    if check_identity(&private, &dir).is_ok() { let _ = std::fs::remove_dir(private); }
+    result
+}
+
 /// Test files `00001.ftd`, `00002.ftd`, ... of `FILE_SIZE` bytes each, opened unbuffered.
 pub struct FileSet {
     pub dir: PathBuf,
     pub ext: &'static str,
     pub file_size: u64,
     pub len: u64,
-    /// (file index, handle, opened for writing)
-    open: Option<(u64, File, bool)>,
+    // Spot checks of earlier files must not evict the exclusively created writer.
+    reader: Option<(u64, File)>,
+    writer: Option<(u64, File, u64)>, // index, handle, completed bytes
+    #[cfg(test)]
+    write_fn: fn(&File, &[u8], u64) -> io::Result<usize>,
     /// File system the folder is on; every file opened must be on it too.
     fs: Option<u64>,
 }
 
 impl FileSet {
     pub fn new(dir: &Path, len: u64) -> Self {
-        FileSet { dir: dir.to_path_buf(), ext: "ftd", file_size: FILE_SIZE, len, open: None, fs: crate::platform::fs_id_path(dir).ok() }
+        FileSet {
+            dir: dir.to_path_buf(), ext: "ftd", file_size: FILE_SIZE, len,
+            reader: None, writer: None, fs: crate::platform::fs_id_path(dir).ok(),
+            #[cfg(test)]
+            write_fn: pwrite,
+        }
     }
 
     /// h2testw's `1.h2w`, `2.h2w`, ... in `dir`.
     pub fn h2testw(dir: &Path, len: u64) -> Self {
-        FileSet { dir: dir.to_path_buf(), ext: "h2w", file_size: FILE_SIZE, len, open: None, fs: crate::platform::fs_id_path(dir).ok() }
+        FileSet { ext: "h2w", ..Self::new(dir, len) }
     }
 
     pub fn path(&self, idx: u64) -> PathBuf {
@@ -264,15 +342,22 @@ impl FileSet {
     }
 
     fn file(&mut self, idx: u64, create: bool) -> io::Result<&File> {
-        let reuse = matches!(&self.open, Some((i, _, w)) if *i == idx && (*w || !create));
-        if !reuse {
-            self.close()?;
+        if matches!(&self.writer, Some((i, _, _)) if *i == idx) {
+            return Ok(&self.writer.as_ref().unwrap().1);
+        }
+        if create || !matches!(&self.reader, Some((i, _)) if *i == idx) {
+            if create { self.close()?; }
             no_link(&self.path(idx))?;
             let mut o = OpenOptions::new();
             o.read(true);
             direct(&mut o, false);
             if create {
-                o.write(true).create(true);
+                o.write(true).create_new(true);
+                #[cfg(windows)]
+                {
+                    use windows_sys::Win32::{Foundation::{GENERIC_READ, GENERIC_WRITE}, Storage::FileSystem::DELETE};
+                    o.access_mode(GENERIC_READ | GENERIC_WRITE | DELETE);
+                }
             }
             let f = o.open(self.path(idx))?;
             // A swapped folder or an unmounted drive must not send writes elsewhere.
@@ -281,14 +366,26 @@ impl FileSet {
                     return Err(io::Error::other(format!("{} is not on the drive under test; stopping", self.path(idx).display())));
                 }
             }
-            self.open = Some((idx, f, create));
+            if create { self.writer = Some((idx, f, 0)); } else { self.reader = Some((idx, f)); }
         }
-        Ok(&self.open.as_ref().unwrap().1)
+        Ok(if create { &self.writer.as_ref().unwrap().1 } else { &self.reader.as_ref().unwrap().1 })
+    }
+
+    fn discard_failed_first_write(&mut self) -> io::Result<()> {
+        self.discard_with(|| {})
+    }
+
+    fn discard_with(&mut self, before_remove: impl FnOnce()) -> io::Result<()> {
+        let (idx, f, _) = self.writer.take().unwrap();
+        #[cfg(unix)]
+        check_identity(&self.path(idx), &f)?;
+        before_remove();
+        remove_owned(&self.path(idx), &f, || Ok(()))
     }
 
     /// Total bytes in existing data files (stops at the first missing file).
     pub fn existing_len(dir: &Path, ext: &str) -> (u64, u64) {
-        let fs = FileSet { dir: dir.to_path_buf(), ext: if ext == "h2w" { "h2w" } else { "ftd" }, file_size: FILE_SIZE, len: 0, open: None, fs: None };
+        let fs = if ext == "h2w" { Self::h2testw(dir, 0) } else { Self::new(dir, 0) };
         let (mut total, mut n) = (0, 0);
         while let Ok(m) = std::fs::metadata(fs.path(n)) {
             total += m.len();
@@ -298,7 +395,8 @@ impl FileSet {
     }
 
     pub fn close(&mut self) -> io::Result<()> {
-        if let Some((_, f, true)) = self.open.take() {
+        self.reader = None;
+        if let Some((_, f, _)) = self.writer.take() {
             f.sync_all()?;
         }
         Ok(())
@@ -313,12 +411,34 @@ impl Dev for FileSet {
         let fsz = self.file_size;
         let (idx, pos) = (off / fsz, off % fsz);
         debug_assert!(pos + buf.len() as u64 <= fsz);
-        let f = self.file(idx, true)?;
-        let n = pwrite(f, buf, pos)?;
-        if n != buf.len() {
-            return Err(io::Error::from_raw_os_error(112));
+        if buf.is_empty() { return Ok(()); }
+        let completed = self.writer.as_ref().filter(|w| w.0 == idx).map_or(0, |w| w.2);
+        if pos != completed {
+            return Err(io::Error::new(io::ErrorKind::InvalidInput, "test files are append-only"));
         }
-        Ok(())
+        #[cfg(test)]
+        let pwrite = self.write_fn;
+        let f = self.file(idx, true)?;
+        let error = match pwrite(f, buf, pos) {
+            Ok(n) if n == buf.len() => {
+                self.writer.as_mut().unwrap().2 += n as u64;
+                return Ok(());
+            }
+            Ok(_) => {
+                #[cfg(unix)]
+                let code = libc::ENOSPC;
+                #[cfg(windows)]
+                let code = 112;
+                io::Error::from_raw_os_error(code)
+            }
+            Err(e) => e,
+        };
+        // write_pass may retry at this same offset with a smaller block.
+        let rollback = if pos == 0 { self.discard_failed_first_write() } else { f.set_len(pos) };
+        if let Err(e) = rollback {
+            return Err(io::Error::other(format!("{error}; test file rollback failed: {e}")));
+        }
+        Err(error)
     }
     fn read_at(&mut self, off: u64, buf: &mut [u8]) -> io::Result<usize> {
         let fsz = self.file_size;
@@ -333,10 +453,138 @@ impl Dev for FileSet {
         pread_full(f, buf, pos)
     }
     fn flush(&mut self) -> io::Result<()> {
-        if let Some((_, f, true)) = &self.open {
+        if let Some((_, f, _)) = &self.writer {
             f.sync_all()?;
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod file_set_tests {
+    use super::*;
+    use crate::{ctx::Ctx, engine::{Stop, write_pass}, fulltest::{MANIFEST, Manifest, clean}, pattern::Pattern};
+
+    fn fixture() -> FileSet {
+        let root = std::env::temp_dir().join(format!("ft-{:016x}", crate::pattern::new_tag()));
+        let dir = crate::fulltest::data_dir(&root);
+        std::fs::create_dir(&root).unwrap();
+        std::fs::create_dir(&dir).unwrap();
+        FileSet::new(&dir, 4 * MIB)
+    }
+
+    fn full() -> io::Error {
+        #[cfg(unix)]
+        let code = libc::ENOSPC;
+        #[cfg(windows)]
+        let code = 112;
+        io::Error::from_raw_os_error(code)
+    }
+
+    #[test]
+    #[cfg(unix)]
+    fn rollback_protects_replacement_after_identity_check() {
+        let mut files = fixture();
+        let path = files.path(0);
+        files.file(0, true).unwrap();
+        let result = files.discard_with(|| {
+            std::fs::rename(&path, path.with_extension("old")).unwrap();
+            std::fs::write(&path, b"other").unwrap();
+        });
+        let contents = std::fs::read(path);
+        std::fs::remove_dir_all(files.dir.parent().unwrap()).unwrap();
+        assert!(result.is_err());
+        assert_eq!(contents.unwrap(), b"other");
+    }
+
+    #[test]
+    fn disk_full_empty_first_write() {
+        check_disk_full(0, |_, _, _| Err(full()));
+    }
+
+    #[test]
+    fn disk_full_short_first_write() {
+        check_disk_full(0, |f, b, pos| pwrite(f, &b[..ALIGN], pos));
+    }
+
+    #[test]
+    fn disk_full_partial_final_retry() {
+        check_disk_full(3 * MIB, |f, b, pos| {
+            // Fail the large append, succeed on one smaller retry, then
+            // write a prefix before reporting ENOSPC on the last retry.
+            if pos == 2 * MIB && b.len() as u64 > MIB { return Err(full()); }
+            if pos == 3 * MIB {
+                pwrite(f, &b[..ALIGN], pos)?;
+                return Err(full());
+            }
+            pwrite(f, b, pos)
+        });
+    }
+
+    fn check_disk_full(expected: u64, write: fn(&File, &[u8], u64) -> io::Result<usize>) {
+        let mut files = fixture();
+        files.write_fn = write;
+        let pattern = Pattern::Seeded { tag: 42 };
+        let wr = write_pass(&mut files, pattern, 0, 4 * MIB, (2 * MIB) as usize, &Ctx::new(), None);
+        files.close().unwrap();
+        let root = files.dir.parent().unwrap();
+        let m = Manifest {
+            tool: crate::report::tool_name(), created: crate::engine::now(), mode: "file".into(),
+            pattern, bytes: wr.end, complete: true, file_size: FILE_SIZE, volume_guid: None,
+            disk_instance: None, disk_id: None, claimed: files.len,
+        };
+        std::fs::write(files.dir.join(MANIFEST), serde_json::to_vec(&m).unwrap()).unwrap();
+        let actual = FileSet::existing_len(&files.dir, "ftd");
+        let cleaned = clean(root);
+        std::fs::remove_dir_all(root).unwrap();
+        assert_eq!(wr.stop, Stop::DiskFull);
+        assert_eq!(wr.end, expected);
+        let count = u64::from(wr.end > 0);
+        assert_eq!(actual, (wr.end, count));
+        assert_eq!(cleaned.unwrap().0, count + 1);
+    }
+
+    #[test]
+    fn failed_rewrite_cannot_remove_completed_data() {
+        let mut files = fixture();
+        let buf = AlignedBuf::new(ALIGN);
+        files.write_at(0, &buf).unwrap();
+        files.write_fn = |_, _, _| panic!("must reject non-append before writing");
+        let result = files.write_at(0, &buf);
+        files.close().unwrap();
+        let len = files.path(0).metadata().unwrap().len();
+        std::fs::remove_dir_all(files.dir.parent().unwrap()).unwrap();
+        assert!(result.is_err());
+        assert_eq!(len, ALIGN as u64);
+    }
+
+    #[test]
+    fn spot_read_keeps_current_append_handle() {
+        let mut files = fixture();
+        files.file_size = 2 * ALIGN as u64;
+        let mut buf = AlignedBuf::new(ALIGN);
+        files.write_at(0, &buf).unwrap();
+        files.write_at(files.file_size, &buf).unwrap();
+        files.read_at(0, &mut buf).unwrap();
+        let result = files.write_at(files.file_size + ALIGN as u64, &buf);
+        files.close().unwrap();
+        std::fs::remove_dir_all(files.dir.parent().unwrap()).unwrap();
+        result.unwrap();
+    }
+
+    #[test]
+    fn first_write_refuses_collision_even_after_preread() {
+        let mut files = fixture();
+        let mut buf = AlignedBuf::new(ALIGN);
+        std::fs::write(files.path(0), [7; ALIGN]).unwrap();
+        files.read_at(0, &mut buf).unwrap();
+        buf.fill(9);
+        let result = files.write_at(0, &buf);
+        files.close().unwrap();
+        let contents = std::fs::read(files.path(0)).unwrap();
+        std::fs::remove_dir_all(files.dir.parent().unwrap()).unwrap();
+        assert_eq!(result.unwrap_err().kind(), io::ErrorKind::AlreadyExists);
+        assert_eq!(contents, [7; ALIGN]);
     }
 }
 

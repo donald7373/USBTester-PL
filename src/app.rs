@@ -269,7 +269,12 @@ fn run_probe(w: &Where, ctx: &Ctx) -> Report {
                 return refused("probe", Some(w), "The free-space probe needs a volume on a single disk.".into());
             };
             rep.warnings.push("On a fake drive, probe writes past the real capacity land on existing data. Back up the drive first.".into());
-            let dir = data_dir(root).join("probe");
+            let dir = data_dir(root).join(format!("probe-{:016x}",crate::pattern::new_tag()));
+            if let Err(e) = fulltest::create_exclusive(&dir) {
+                rep.set(Status::Error, format!("Cannot create probe directory: {e}"));
+                rep.finish(t0);
+                return rep;
+            }
             match FreeSpaceDev::create(root, &dir, vol, d, ctx) {
                 Ok(mut dev) => {
                     let (step, pos) = dev.positions(probe::BLOCK as u64);
@@ -281,7 +286,9 @@ fn run_probe(w: &Where, ctx: &Ctx) -> Report {
                     r
                 }
                 Err(e) => {
-                    let _ = fulltest::remove_data_dir(&dir);
+                    if let Err(cleanup) = fulltest::remove_data_dir(&dir) {
+                        rep.warnings.push(format!("Cannot clean {}: {cleanup}",dir.display()));
+                    }
                     Err(e)
                 }
             }
@@ -364,21 +371,24 @@ fn iops(w: &Where, secs: f64, write: bool, ctx: &Ctx) -> Report {
     let mut rep = Report::new("iops", w.target());
     let res = match w {
         Where::Dir { root, .. } => (|| {
-            let dir = data_dir(root);
-            fulltest::make_dir(&dir)?;
-            let path = dir.join("iops.fti");
+            let dir = data_dir(root).join(format!("iops-{:016x}",crate::pattern::new_tag()));
             let free = platform::free_space(root)?;
             let len = GIB.min(free / 2) / MIB * MIB;
             if len < 64 * MIB {
                 return Err(std::io::Error::other("need at least 128 MB free"));
             }
-            crate::perf::make_iops_file(&path, len, ctx)?;
-            let file = crate::perf::open_unbuffered(&path, true)?;
-            let r = crate::perf::run_iops(&|wr| crate::dev::io_handle(&file, wr), len, true, secs, ctx);
-            drop(file);
-            let _ = std::fs::remove_file(&path);
-            let _ = std::fs::remove_dir(&dir);
-            r
+            fulltest::create_exclusive(&dir)?;
+            let path = dir.join("iops.fti");
+            let result = (|| {
+                crate::perf::make_iops_file(&path, len, ctx)?;
+                let file = crate::perf::open_unbuffered(&path, true)?;
+                crate::perf::run_iops(&|wr| crate::dev::io_handle(&file, wr), len, true, secs, ctx)
+            })();
+            if let Err(e) = fulltest::remove_data_dir(&dir) {
+                rep.warnings.push(format!("Cannot clean {}: {e}",dir.display()));
+            }
+            let _ = std::fs::remove_dir(data_dir(root));
+            result
         })(),
         Where::Disk(d) => (|| {
             // Writing holds the volume locks for the duration.
@@ -417,18 +427,24 @@ fn small_files(w: &Where, count: u64, keep: bool, ctx: &Ctx) -> Report {
     let Where::Dir { root, .. } = w else {
         return refused("small-files", Some(w), "The small-files test needs a drive letter or folder.".into());
     };
-    let dir = data_dir(root).join("small");
+    let dir = data_dir(root).join(format!("small-{:016x}",crate::pattern::new_tag()));
     let r = crate::perf::run_small_files(&dir, count, ctx);
     if ctx.cancelled() {
         rep.set(Status::Cancelled, "Cancelled.");
+    } else if r.files == 0 && !r.errors.is_empty() {
+        rep.set(Status::Error, r.errors[0].clone());
     } else if r.ok() {
         rep.set(Status::Ok, format!("{} small files written, renamed, deleted and verified without errors ({:.0} files/s).", r.files, r.create_per_s));
     } else {
         rep.set(Status::Defective, "File errors: missing files, incorrect contents, or files left after deletion.");
     }
-    if r.ok() && !keep {
-        let _ = fulltest::remove_data_dir(&dir);
+    if (r.ok() || r.interrupted) && !keep {
+        if let Err(e) = fulltest::remove_data_dir(&dir) {
+            rep.warnings.push(format!("Cannot clean {}: {e}",dir.display()));
+        }
         let _ = std::fs::remove_dir(data_dir(root));
+    } else if r.files > 0 {
+        rep.notes.push(format!("Test files kept in {}",dir.display()));
     }
     rep.tested = r.bytes;
     rep.small_files = Some(r);
@@ -484,9 +500,12 @@ fn bench(w: &Where, len: u64, write: bool, ctx: &Ctx) -> Report {
     let res: std::io::Result<crate::perf::BenchResult> = (|| {
         match w {
             Where::Dir { root, .. } => {
-                let dir = data_dir(root).join("bench");
-                fulltest::remove_data_dir(&dir)?;
-                fulltest::make_dir(&dir)?;
+                let parent = data_dir(root);
+                crate::dev::no_link(&parent)?;
+                std::fs::create_dir_all(&parent)?;
+                let dir = parent.join(format!("bench-{tag:016x}", tag = crate::pattern::new_tag()));
+                // Exclusively create this run's folder: never clear a pre-existing directory.
+                std::fs::create_dir(&dir)?;
                 let result = (|| {
                     let free = platform::free_space(root)?;
                     let len = len.min(free.saturating_sub(64 * MIB)) / MIB * MIB;
@@ -567,6 +586,25 @@ mod benchmark_tests {
     use super::*;
 
     #[test]
+    fn preserves_legacy_paths_and_cleans_cancelled_runs() {
+        let root = std::env::temp_dir().join(format!("usbtest-{}",crate::pattern::new_tag()));
+        let data = data_dir(&root);
+        std::fs::create_dir_all(data.join("small")).unwrap();
+        let target = Where::Dir { root: root.clone(), vol: Default::default(), disk: None };
+        let ctx = Ctx::new();
+        let r = small_files(&target,11,false,&ctx);
+        let old_kept = data.join("small").exists();
+        ctx.cancel();
+        let cancelled = iops(&target,0.1,false,&ctx);
+        let count = std::fs::read_dir(&data).map(|d| d.count()).unwrap_or_default();
+        std::fs::remove_dir_all(&root).unwrap();
+        assert_eq!(r.verdict.status,Status::Ok,"{}",r.text());
+        assert!(old_kept);
+        assert_eq!(cancelled.verdict.status,Status::Cancelled);
+        assert_eq!(count,1);
+    }
+
+    #[test]
     fn failed_and_cancelled_benchmarks_remove_their_folder() {
         let root = std::env::temp_dir().join(format!("flashtester-bench-cleanup-{}", crate::pattern::new_tag()));
         std::fs::create_dir(&root).unwrap();
@@ -603,3 +641,29 @@ mod access_tests {
         assert!(Job::Bench { w, size: MIB, write: false }.check_access().is_err());
     }
 }
+#[cfg(test)]
+mod benchmark_workflow {
+use super::*;
+use crate::platform::VolumeInfo;
+
+#[test]
+fn file_benchmark_preserves_existing_files_and_measures_both_directions() {
+    let root = std::env::temp_dir().join(format!("usbtest-bench-{}",crate::pattern::new_tag()));
+    let old = fulltest::data_dir(&root).join("bench");
+    std::fs::create_dir_all(&old).unwrap();
+    std::fs::write(old.join("keep.txt"),b"existing file").unwrap();
+    let w=Where::Dir { root:root.clone(), vol:VolumeInfo::default(), disk:None };
+    let bytes=48<<20;
+    let report=bench(&w,bytes,false,&Ctx::new());
+    let sentinel=std::fs::read(old.join("keep.txt"));
+    let entries=std::fs::read_dir(fulltest::data_dir(&root)).map(|d| d.count());
+    std::fs::remove_dir_all(&root).unwrap();
+    assert_eq!(sentinel.unwrap(),b"existing file");
+    assert_eq!(entries.unwrap(),1);
+    assert_eq!(report.verdict.status,Status::Info,"{}",report.text());
+    let b=report.bench.unwrap();
+    for phase in [b.read,b.write.unwrap()] {
+        assert_eq!(phase.bytes,bytes);
+        assert!(phase.mb_s.is_finite() && phase.mb_s>0.0 && phase.speed_map.len()>1);
+    }
+}}

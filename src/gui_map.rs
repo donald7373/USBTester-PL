@@ -5,6 +5,7 @@
 use crate::ctx::Status as Live;
 use crate::engine::IoStats;
 use crate::gui_kit as k;
+use crate::l10n::{message, tr, trf};
 use crate::report::{Report, size};
 use egui::{self, Color32, Rect, Sense, Stroke, StrokeKind, Vec2, pos2, vec2};
 
@@ -168,7 +169,7 @@ pub fn is_read(phase: &str) -> bool {
     p.contains("verif") || p.contains("read") || p.contains("scan")
 }
 
-fn stats_curve(st: &IoStats, read: bool) -> Option<Curve> {
+pub(super) fn stats_curve(st: &IoStats, read: bool) -> Option<Curve> {
     let pts: Vec<[f64; 2]> = st.speed_map.iter().map(|p| [p.pos as f64 / 1e9, p.mb_s]).collect();
     (pts.len() > 1).then_some(Curve { read, pts })
 }
@@ -251,7 +252,7 @@ pub fn show(ui: &mut egui::Ui, cells: &[Cell], title: &str) {
     let span = cells.last().map(|c| c.end).unwrap_or(0).saturating_sub(cells.first().map(|c| c.start).unwrap_or(0));
     let (head, _) = ui.allocate_exact_size(vec2(MAP_W, 16.0), Sense::hover());
     k::paint_medium(ui.painter(), head.left_center(), egui::Align2::LEFT_CENTER, title, 12.0, k::TEXT3);
-    let scale = format!("{} cells, {} per cell", cells.len(), size(span / cells.len().max(1) as u64));
+    let scale = trf("{0} cells, {1} per cell", &[&cells.len().to_string(), &size(span / cells.len().max(1) as u64)]);
     k::paint_text(ui.painter(), head.right_center(), egui::Align2::RIGHT_CENTER, &scale, 11.0, k::TEXT3);
 
     let rows = cells.len().div_ceil(COLS).max(ROWS);
@@ -276,7 +277,7 @@ pub fn show(ui: &mut egui::Ui, cells: &[Cell], title: &str) {
                 ui.spacing_mut().item_spacing.x = 5.0;
                 let (r, _) = ui.allocate_exact_size(Vec2::splat(8.0), Sense::hover());
                 ui.painter().rect_filled(r, 0.0, st.color());
-                ui.label(k::text(st.short(), 11.0, k::TEXT2));
+                ui.label(k::text(tr(st.short()), 11.0, k::TEXT2));
             });
             if n % 4 == 3 {
                 ui.end_row();
@@ -293,21 +294,21 @@ fn tooltip(ui: &mut egui::Ui, c: &Cell) {
         ui.spacing_mut().item_spacing.x = 6.0;
         let (r, _) = ui.allocate_exact_size(Vec2::splat(8.0), Sense::hover());
         ui.painter().rect_filled(r, 0.0, c.state.color());
-        ui.label(k::text(c.state.name(), 12.0, k::TEXT));
+        ui.label(k::text(tr(c.state.name()), 12.0, k::TEXT));
     });
     let speed = match (c.read, c.write) {
-        (Some(r), Some(w)) => format!("Read {r:.1} MB/s, write {w:.1} MB/s"),
-        (Some(r), None) => format!("Read {r:.1} MB/s"),
-        (None, Some(w)) => format!("Write {w:.1} MB/s"),
+        (Some(r), Some(w)) => trf("Read {0} MB/s, write {1} MB/s", &[&format!("{r:.1}"), &format!("{w:.1}")]),
+        (Some(r), None) => trf("Read {0} MB/s", &[&format!("{r:.1}")]),
+        (None, Some(w)) => trf("Write {0} MB/s", &[&format!("{w:.1}")]),
         _ => String::new(),
     };
     if !speed.is_empty() {
         ui.label(k::text(speed, 12.0, k::TEXT2));
     }
     if !c.errors.is_empty() {
-        ui.label(k::text(c.errors.join(", "), 12.0, k::DANGER_ERR));
+        ui.label(k::text(c.errors.iter().map(|error| message(error)).collect::<Vec<_>>().join(", "), 12.0, k::DANGER_ERR));
     } else if c.state != State::Untested {
-        ui.label(k::text("No errors", 12.0, k::OK));
+        ui.label(k::text(tr("No errors"), 12.0, k::OK));
     }
 }
 
@@ -331,26 +332,27 @@ fn smooth(pts: &[[f64; 2]], max_slices: usize) -> Vec<[f64; 2]> {
 
 /// Speed by position: write blue, read green; the drive's temperature in orange
 /// on its own right-hand scale (`temps`: position in GB, °C).
-pub fn graph(ui: &mut egui::Ui, curves: &[Curve], temps: &[[f64; 2]], w: f32) {
+pub fn graph(ui: &mut egui::Ui, curves: &[Curve], temps: &[[f64; 2]], w: f32, benchmark: bool) {
     // Jobs that don't move along the disk (IOPS) give every reading the same position.
     let temps = if temps.iter().any(|t| t[0] != temps[0][0]) { temps } else { &[] };
     ui.spacing_mut().item_spacing.y = 8.0;
     let (head, _) = ui.allocate_exact_size(vec2(w, 16.0), Sense::hover());
     let p = ui.painter();
-    k::paint_medium(p, head.left_center(), egui::Align2::LEFT_CENTER, "Speed (MB/s) by position", 12.0, k::TEXT3);
+    k::paint_medium(p, head.left_center(), egui::Align2::LEFT_CENTER, tr("Speed by position"), 12.0, k::TEXT3);
+    let has_samples = |c: &Curve| c.pts.len() > 1 || (benchmark && !c.pts.is_empty());
     let mut x = head.right();
     for (read, name, color) in [(None, "Temp", k::ORANGE), (Some(true), "Read", k::OK), (Some(false), "Write", k::ACCENT)] {
         let shown = match read {
-            Some(r) => curves.iter().any(|c| c.read == r && c.pts.len() > 1),
+            Some(r) => curves.iter().any(|c| c.read == r && has_samples(c)),
             None => temps.len() > 1,
         };
         if shown {
-            let r = k::paint_text(p, pos2(x, head.center().y), egui::Align2::RIGHT_CENTER, name, 11.0, k::TEXT2);
+            let r = k::paint_text(p, pos2(x, head.center().y), egui::Align2::RIGHT_CENTER, tr(name), 11.0, k::TEXT2);
             p.line_segment([pos2(r.left() - 17.0, r.center().y), pos2(r.left() - 5.0, r.center().y)], Stroke::new(2.0, color));
             x = r.left() - 27.0;
         }
     }
-    let lines: Vec<(bool, Vec<[f64; 2]>)> = curves.iter().filter(|c| c.pts.len() > 1).map(|c| (c.read, smooth(&c.pts, 60))).collect();
+    let lines: Vec<(bool, Vec<[f64; 2]>)> = curves.iter().filter(|c| has_samples(c)).map(|c| (c.read, if benchmark { c.pts.clone() } else { smooth(&c.pts, 60) })).collect();
     // 100 °C sits at the top of the speed range.
     let scale = lines.iter().flat_map(|l| l.1.iter().map(|p| p[1])).fold(1.0, f64::max) * 1.1 / 100.0;
     let mut plot = egui_plot::Plot::new(ui.id().with("speed"));
@@ -362,31 +364,37 @@ pub fn graph(ui: &mut egui::Ui, curves: &[Curve], temps: &[[f64; 2]], w: f32) {
     }
     plot
         .width(w)
-        .height(190.0)
+        .height(if benchmark { 240.0 } else { 190.0 })
         .show_background(false)
         .allow_zoom(false)
         .allow_drag(false)
+        .allow_axis_zoom_drag(!benchmark)
         .allow_scroll(false)
         .allow_boxed_zoom(false)
         .allow_double_click_reset(false)
-        .show_x(false)
-        .show_y(false)
+        .show_x(benchmark)
+        .show_y(benchmark)
         .include_x(0.0)
         .include_y(0.0)
         .x_grid_spacer(egui_plot::log_grid_spacer(5))
         .y_grid_spacer(egui_plot::log_grid_spacer(5))
-        .x_axis_label(k::text("position (GB)", 10.0, k::TEXT3))
+        .x_axis_label(k::text(tr("Position (GB)"), 10.0, k::TEXT3))
+        .y_axis_label(k::text("MB/s", 10.0, k::TEXT3))
         .show(ui, |pl| {
             for (read, pts) in lines {
                 let (name, color) = if read { ("Read", k::OK) } else { ("Write", k::ACCENT) };
-                pl.line(egui_plot::Line::new(name, pts).color(color).width(1.5));
+                if benchmark && pts.len() == 1 {
+                    pl.points(egui_plot::Points::new(tr(name), pts).color(color).radius(3.0));
+                } else {
+                    pl.line(egui_plot::Line::new(tr(name), pts).color(color).width(1.5));
+                }
             }
             // A new pass starts again at position 0: one line per run of rising positions.
             let mut seg: Vec<[f64; 2]> = vec![];
             for t in temps.iter().chain([&[f64::NEG_INFINITY, 0.0]]) {
                 if seg.last().is_some_and(|l| t[0] < l[0]) {
                     if seg.len() > 1 {
-                        pl.line(egui_plot::Line::new("Temp", std::mem::take(&mut seg)).color(k::ORANGE).width(1.5));
+                        pl.line(egui_plot::Line::new(tr("Temp"), std::mem::take(&mut seg)).color(k::ORANGE).width(1.5));
                     }
                     seg.clear();
                 }
@@ -398,7 +406,7 @@ pub fn graph(ui: &mut egui::Ui, curves: &[Curve], temps: &[[f64; 2]], w: f32) {
 /// Real vs claimed capacity (capacity probe results).
 pub fn capacity(ui: &mut egui::Ui, real: u64, claimed: u64, w: f32) {
     ui.spacing_mut().item_spacing.y = 6.0;
-    ui.label(k::medium("Real vs claimed capacity", 12.0, k::TEXT3));
+    ui.label(k::medium(tr("Real vs claimed capacity"), 12.0, k::TEXT3));
     let (bar, _) = ui.allocate_exact_size(vec2(w, 28.0), Sense::hover());
     let frac = if claimed > 0 { (real as f64 / claimed as f64).clamp(0.0, 1.0) as f32 } else { 0.0 };
     let gw = (bar.width() * frac).max(5.0).min(bar.width());
@@ -409,16 +417,16 @@ pub fn capacity(ui: &mut egui::Ui, real: u64, claimed: u64, w: f32) {
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 6.0;
         ui.label(k::medium(size(real), 22.0, k::OK));
-        ui.label(k::text("stores data", 12.0, k::TEXT2));
+        ui.label(k::text(tr("stores data"), 12.0, k::TEXT2));
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            ui.label(k::text("claimed", 12.0, k::TEXT2));
+            ui.label(k::text(tr("claimed"), 12.0, k::TEXT2));
             ui.label(k::medium(size(claimed), 22.0, k::TEXT));
         });
     });
     let note = if real >= claimed {
-        "Every probed position kept its data.".to_string()
+        tr("Every probed position kept its data.").to_string()
     } else {
-        format!("{:.1} % of the claimed size is real. Data written beyond {} is lost or lands on earlier data (orange in the map).", frac * 100.0, size(real))
+        trf("{0} % of the claimed size is real. Data written beyond {1} is lost or lands on earlier data (orange in the map).", &[&format!("{:.1}", frac * 100.0), &size(real)])
     };
     ui.add(egui::Label::new(k::text(note, 12.0, k::TEXT2)).wrap());
 }
@@ -426,6 +434,60 @@ pub fn capacity(ui: &mut egui::Ui, real: u64, claimed: u64, w: f32) {
 #[cfg(test)]
 mod tests {
     use super::smooth;
+
+    #[test]
+    fn block_map_legend_is_polish() {
+        use super::*;
+        let _locale = crate::l10n::activate(crate::l10n::Locale::Pl);
+        let ctx = egui::Context::default();
+        k::style(&ctx);
+        let mut cells = grid(512 * 2048);
+        cells[0].state = State::Aliased;
+        let mut out = ctx.run_ui(egui::RawInput::default(), |ui| show(ui, &cells, "Mapa"));
+        out.textures_delta.clear();
+        for expected in ["Nie sprawdzono", "Zawinięcie adresu", "512 pól"] {
+            assert!(out.shapes.iter().any(|s| matches!(&s.shape, egui::Shape::Text(t) if t.galley.job.text.contains(expected))), "{expected}");
+        }
+    }
+
+    #[test]
+    fn benchmark_graph_keeps_both_axes_visible_and_autoscaled() {
+        use super::*;
+        use egui::{Event, Modifiers, PointerButton, RawInput};
+        let ctx = egui::Context::default();
+        k::style(&ctx);
+        let frame = |end, events| {
+            let mut id = egui::Id::NULL;
+            let mut out = ctx.run_ui(RawInput { screen_rect: Some(Rect::from_min_size(pos2(0., 0.), vec2(740., 420.))), events, ..Default::default() }, |ui| {
+                id = ui.make_persistent_id(egui::Id::new(ui.id().with("speed")));
+                graph(ui, &[Curve { read: true, pts: vec![[0., 10.], [end, 100.]] }], &[], 680., true);
+            });
+            out.textures_delta.clear();
+            for label in ["Position (GB)", "MB/s"] {
+                assert!(out.shapes.iter().any(|s| matches!(&s.shape, egui::Shape::Text(t) if t.galley.job.text == label)));
+            }
+            (egui_plot::PlotMemory::load(&ctx, id).unwrap(), out.shapes)
+        };
+        frame(10., vec![]);
+        let chart = *frame(10., vec![]).0.transform().frame();
+        let center = chart.center();
+        let pointer = center + vec2(3.125, -37.75);
+        let (_, hovered) = frame(10., vec![Event::PointerMoved(pointer)]);
+        assert!(hovered.iter().any(|s| matches!(&s.shape, egui::Shape::LineSegment { points: [a, b], .. }
+            if (a.x - pointer.x).abs() < 0.01 && (b.x - pointer.x).abs() < 0.01
+                && a.y == chart.top() && b.y == chart.bottom())), "hover crosshair is missing");
+        assert!(frame(10., vec![Event::Zoom(2.)]).0.auto_bounds.all(), "pinch zoom changed bounds");
+        let button = |pos, pressed| Event::PointerButton { pos, button: PointerButton::Primary, pressed, modifiers: Modifiers::NONE };
+        for start in [center, pos2(center.x, chart.bottom() + 5.)] {
+            let end = start + vec2(50., 0.);
+            frame(10., vec![Event::PointerMoved(start)]);
+            frame(10., vec![button(start, true)]);
+            assert!(frame(10., vec![Event::PointerMoved(end)]).0.auto_bounds.all(), "drag changed bounds from {start:?}");
+            frame(10., vec![button(end, false)]);
+        }
+        let (next, _) = frame(40., vec![Event::PointerGone]);
+        assert!(next.bounds().max()[0] >= 40., "new run is clipped: {:?}", next.bounds());
+    }
 
     #[test]
     fn read_checks_never_mark_data_written_or_verified() {

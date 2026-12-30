@@ -1,0 +1,688 @@
+, then a 	, then a 
+0 errors	0 errors
+0 means repeat until an error or cancellation	0 means repeat until an error or cancellation
+Administrator	Administrator
+After restarting, select the drive and operation again.	After restarting, select the drive and operation again.
+All data will be destroyed on disk	All data will be destroyed on disk
+Back to menu	Back to menu
+Back up your files first. A fake drive can overwrite them during this test.	Back up your files first. A fake drive can overwrite them during this test.
+Backup and restore	Backup and restore
+Backup file (on another disk)	Backup file (on another disk)
+Block map	Block map
+Cancel	Cancel
+Cancelled.	Cancelled.
+Cancelling…	Cancelling…
+Capacity and data loss	Capacity and data loss
+Capacity, cache, speed and stalls in about 10 minutes	Capacity, cache, speed and stalls in about 10 minutes
+Card	Card
+Check a FlashTester ZIP backup, restore it into a new folder on this volume, then check the restored files. Existing folders are refused.	Check a FlashTester ZIP backup, restore it into a new folder on this volume, then check the restored files. Existing folders are refused.
+Check a FlashTester disk image, overwrite this disk with it, then read it back to verify. Keep the .img.json manifest alongside the image. On Linux and FreeBSD, unmount the destination first.	Check a FlashTester disk image, overwrite this disk with it, then read it back to verify. Keep the .img.json manifest alongside the image. On Linux and FreeBSD, unmount the destination first.
+Check capacity	Check capacity
+Check data	Check data
+Check flushed data	Check flushed data
+Check for false capacity by writing small blocks across the disk. Estimates usable space. Erases the partition table and can overwrite files.	Check for false capacity by writing small blocks across the disk. Estimates usable space. Erases the partition table and can overwrite files.
+Check for false capacity using small blocks in free space. Needs administrator rights. On a fake drive, writes can overwrite existing files.	Check for false capacity using small blocks in free space. Needs administrator rights. On a fake drive, writes can overwrite existing files.
+Check for false capacity using small blocks in free space. Needs root access. On a fake drive, writes can overwrite existing files.	Check for false capacity using small blocks in free space. Needs root access. On a fake drive, writes can overwrite existing files.
+Check saved test data	Check saved test data
+Check test data	Check test data
+Choose another drive	Choose another drive
+Choose drive details, a backup operation or a test.	Choose drive details, a backup operation or a test.
+Clears the device cache before reading the test data back.	Clears the device cache before reading the test data back.
+Confirm data erasure above to start.	Confirm data erasure above to start.
+Connection	Connection
+Controller / hint	Controller / hint
+Controller and Flash	Controller and Flash
+Controller hints do not confirm the controller or NAND inside the drive.	Controller hints do not confirm the controller or NAND inside the drive.
+Copy details	Copy details
+Create backup	Create backup
+Create, rename and delete small files, then check their names and contents. Reports errors and files per second.	Create, rename and delete small files, then check their names and contents. Reports errors and files per second.
+Deep scan	Deep scan
+Destructive	Destructive
+Device	Device
+Device ID	Device ID
+Device path	Device path
+Diagnostics • ERASES	Diagnostics • ERASES
+Disk image backup	Disk image backup
+Disk image restore	Disk image restore
+Done	Done
+Drive selection locked during test	Drive selection locked during test
+Drives	Drives
+Erase all data on	Erase all data on
+Erase and start — disk	Erase and start — disk
+Erase the whole disk, then check sampled capacity, write-cache behavior, speed, stalls and SMART. Usually 3 minutes on USB 2, 10 on USB/SD or SATA, 15 on NVMe. A full test is still needed to check every byte.	Erase the whole disk, then check sampled capacity, write-cache behavior, speed, stalls and SMART. Usually 3 minutes on USB 2, 10 on USB/SD or SATA, 15 on NVMe. A full test is still needed to check every byte.
+Erases	Erases
+Estimate the usable capacity, then create and format a partition of that size. Erases all files and partitions.	Estimate the usable capacity, then create and format a partition of that size. Erases all files and partitions.
+Estimated time left	Estimated time left
+File backup	File backup
+File mode	File mode
+File restore	File restore
+File system	File system
+Files	Files
+Final block map	Final block map
+Firmware	Firmware
+Fix needs a whole disk.	Fix needs a whole disk.
+Flash ID from descriptor (unconfirmed)	Flash ID from descriptor (unconfirmed)
+Flash memory type	Flash memory type
+Flash speed	Flash speed
+Flash speed test	Flash speed test
+Follow the steps above to continue the test	Follow the steps above to continue the test
+For a new drive, select its volume and run a 	For a new drive, select its volume and run a 
+Formatting	Formatting
+Full chip model or Flash ID in HEX	Full chip model or Flash ID in HEX
+Full test	Full test
+Hide serial numbers	Hide serial numbers
+Hide serial numbers in saved reports	Hide serial numbers in saved reports
+Identity reported by the operating system. Capacity has not been verified.	Identity reported by the operating system. Capacity has not been verified.
+Information	Information
+Language not saved	Language not saved
+Leave blank for 1 GiB. Examples: 4G, 500M	Leave blank for 1 GiB. Examples: 4G, 500M
+Leave blank for a short 256 MiB check. Examples: 1G, 500M	Leave blank for a short 256 MiB check. Examples: 1G, 500M
+Leave blank to read the whole disk. Examples: 4G, 500M	Leave blank to read the whole disk. Examples: 4G, 500M
+Leave blank to test all available space. Examples: 8G, 500M	Leave blank to test all available space. Examples: 8G, 500M
+Log	Log
+Measure random 4 KiB reads at queue depths 1 and 32. File mode also measures writes. Takes about 40 seconds.	Measure random 4 KiB reads at queue depths 1 and 32. File mode also measures writes. Takes about 40 seconds.
+Measure write and read speed using temporary test files. The chart shows speed by position. This does not verify capacity.	Measure write and read speed using temporary test files. The chart shows speed by position. This does not verify capacity.
+Measured range	Measured range
+Model from descriptor (unconfirmed)	Model from descriptor (unconfirmed)
+Most important	Most important
+New folder on the selected volume	New folder on the selected volume
+Next step	Next step
+No SMART data from this drive.	No SMART data from this drive.
+No drives found. Plug one in and press Refresh.	No drives found. Plug one in and press Refresh.
+No errors	No errors
+No test data is written to the drive.	No test data is written to the drive.
+Not reported	Not reported
+Offline lookup: nfiop/nanddb, mithro/spiflash and FlashTester. USB VID/PID is not a Flash ID. Manual results are not saved to reports.	Offline lookup: nfiop/nanddb, mithro/spiflash and FlashTester. USB VID/PID is not a Flash ID. Manual results are not saved to reports.
+Open file	Open file
+Open folder	Open folder
+Operation details	Operation details
+Other programs can affect the result and may respond more slowly during the check. You can cancel at any time.	Other programs can affect the result and may respond more slowly during the check. You can cancel at any time.
+Overwrites the destination disk.	Overwrites the destination disk.
+Partial measurements — benchmark did not complete.	Partial measurements — benchmark did not complete.
+Passes	Passes
+Phase	Phase
+Position (GB)	Position (GB)
+Protected drive (read only)	Protected drive (read only)
+Pull the drive out	Pull the drive out
+Pull-the-plug test	Pull-the-plug test
+Quick capacity check	Quick capacity check
+Quick diagnostics needs a whole disk.	Quick diagnostics needs a whole disk.
+Random 4 KiB speed	Random 4 KiB speed
+Raw mode	Raw mode
+Read	Read
+Read again	Read again
+Read and check data saved by an earlier test. Does not write to the drive.	Read and check data saved by an earlier test. Does not write to the drive.
+Read checks	Read checks
+Read checks do not write test data. They cannot confirm usable capacity.	Read checks do not write test data. They cannot confirm usable capacity.
+Read only	Read only
+Read speed	Read speed
+Read the device identity reported by the operating system.	Read the device identity reported by the operating system.
+Read the start of the disk and graph the speed. Does not write to the disk or verify its capacity.	Read the start of the disk and graph the speed. Does not write to the disk or verify its capacity.
+Read-only scan. Blocks taking 250 ms or longer are reread and compared. Close apps writing to the drive.	Read-only scan. Blocks taking 250 ms or longer are reread and compared. Close apps writing to the drive.
+Reading SMART data…	Reading SMART data…
+Reading SMART requires elevated rights.	Reading SMART requires elevated rights.
+Reads and writes one test file in free space.	Reads and writes one test file in free space.
+Reads and writes temporary files in free space. Back up files first if the drive may be counterfeit.	Reads and writes temporary files in free space. Back up files first if the drive may be counterfeit.
+Reads data without writing to the disk.	Reads data without writing to the disk.
+Reads every sector; stores the image on another disk.	Reads every sector; stores the image on another disk.
+Reads files into a ZIP archive on another disk.	Reads files into a ZIP archive on another disk.
+Reads the selected source and saves a new backup on another disk.	Reads the selected source and saves a new backup on another disk.
+Real vs claimed capacity	Real vs claimed capacity
+Reconnect	Reconnect
+Reconnect the drive before checking data	Reconnect the drive before checking data
+Refresh	Refresh
+Refresh details	Refresh details
+Reliability	Reliability
+Repeat the write and read-back test with new data each time. Stops at an error, the pass limit, or when you cancel.	Repeat the write and read-back test with new data each time. Stops at an error, the pass limit, or when you cancel.
+Repeated write test	Repeated write test
+Reported capacity	Reported capacity
+Resize and format	Resize and format
+Restart with elevated rights	Restart with elevated rights
+Restore backup	Restore backup
+Restore files	Restore files
+Restored files	Restored files
+Restores files into a new folder.	Restores files into a new folder.
+Restores into a new folder. Existing files are never overwritten.	Restores into a new folder. Existing files are never overwritten.
+Root	Root
+Run again	Run again
+Run full test again	Run full test again
+Running at USB 2 speed or slower	Running at USB 2 speed or slower
+Save backup as (on another disk)	Save backup as (on another disk)
+Save detailed report	Save detailed report
+Save every sector in a disk image, including partitions, boot records and unused space. Needs as much space as the whole source disk. Close programs using the drive; on Linux and FreeBSD, unmount it first.	Save every sector in a disk image, including partitions, boot records and unused space. Needs as much space as the whole source disk. Close programs using the drive; on Linux and FreeBSD, unmount it first.
+Save evidence sheet	Save evidence sheet
+Save files and folders in one ZIP archive, then check their checksums. Keeps file contents and modification times. Store the backup on another disk.	Save files and folders in one ZIP archive, then check their checksums. Keeps file contents and modification times. Store the backup on another disk.
+Save report	Save report
+Save summary	Save summary
+Saved	Saved
+Scan size	Scan size
+Sector size	Sector size
+Select Whole disk under a drive. Write tests erase data and need elevated rights.	Select Whole disk under a drive. Write tests erase data and need elevated rights.
+Select a drive first.	Select a drive first.
+Select a drive letter, such as E:. A fake drive can overwrite existing files during the test.	Select a drive letter, such as E:. A fake drive can overwrite existing files during the test.
+Select a drive to test	Select a drive to test
+Select a mounted volume, such as /media/stick. A fake drive can overwrite existing files during the test.	Select a mounted volume, such as /media/stick. A fake drive can overwrite existing files during the test.
+Select a read check or test first.	Select a read check or test first.
+Select a volume in the drive list for a file-level ZIP backup instead.	Select a volume in the drive list for a file-level ZIP backup instead.
+Select a volume to test its free space, or a whole disk to test across all partitions.	Select a volume to test its free space, or a whole disk to test across all partitions.
+Select the whole disk in the drive list for a byte-for-byte image instead.	Select the whole disk in the drive list for a byte-for-byte image instead.
+Sequential read	Sequential read
+Serial number	Serial number
+Size limit	Size limit
+Small files	Small files
+Speed	Speed
+Speed by position	Speed by position
+Start diagnostics	Start diagnostics
+Start full test	Start full test
+Start pull-the-plug test	Start pull-the-plug test
+Start random I/O test	Start random I/O test
+Start repeated test	Start repeated test
+Start scan	Start scan
+Start small file test	Start small file test
+Start speed test	Start speed test
+Temp	Temp
+Test size	Test size
+Tests across the whole disk	Tests across the whole disk
+Tests free space only	Tests free space only
+Tests free space. A fake drive can overwrite existing files.	Tests free space. A fake drive can overwrite existing files.
+The drive reports none of the usual counters.	The drive reports none of the usual counters.
+The selected disk changed; refresh and confirm again.	The selected disk changed; refresh and confirm again.
+The selected source was not tested for capacity.	The selected source was not tested for capacity.
+The test crashed.	The test crashed.
+This operation is not available for this drive.	This operation is not available for this drive.
+This operation needs elevated rights	This operation needs elevated rights
+This removes all files and partitions. It cannot be undone.	This removes all files and partitions. It cannot be undone.
+USB connection	USB connection
+USB device	USB device
+Unknown	Unknown
+Unplug	Unplug
+Unplug the drive while it writes test data. After reconnecting, check whether the data confirmed as saved is still there.	Unplug the drive while it writes test data. After reconnecting, check whether the data confirmed as saved is still there.
+Verified	Verified
+Verifying	Verifying
+Verifying (read-back)	Verifying (read-back)
+Volume	Volume
+Volume: file mode	Volume: file mode
+Waiting	Waiting
+Waiting for speed samples…	Waiting for speed samples…
+Whole disk	Whole disk
+Whole disk: raw mode	Whole disk: raw mode
+Whole-disk access. Write tests erase data.	Whole-disk access. Write tests erase data.
+Whole-disk tests need elevated rights	Whole-disk tests need elevated rights
+Write	Write
+Write protection	Write protection
+Write test data across the whole disk, then read it back and check for errors. Erases all files and partitions.	Write test data across the whole disk, then read it back and check for errors. Erases all files and partitions.
+Write test data into free space, then read it back and check for errors. Stops early if later writes overwrite earlier data. A fake drive can also overwrite your files.	Write test data into free space, then read it back and check for errors. Stops early if later writes overwrite earlier data. A fake drive can also overwrite your files.
+Writes and file tests are blocked.	Writes and file tests are blocked.
+Writing	Writing
+Written	Written
+full test	full test
+quick capacity check	quick capacity check
+Verdict	Verdict
+Target	Target
+Note	Note
+Refused	Refused
+OK	OK
+FAKE	FAKE
+DEFECTIVE	DEFECTIVE
+READ-ONLY	READ-ONLY
+UNRELIABLE	UNRELIABLE
+DONE	DONE
+CANCELLED	CANCELLED
+REFUSED	REFUSED
+ERROR	ERROR
+bench	bench
+scan	scan
+probe	probe
+verify	verify
+full	full
+test	test
+endurance	endurance
+diagnose	diagnose
+info	info
+iops	iops
+small-files	small-files
+plug-pull	plug-pull
+fix	fix
+backup	backup
+restore	restore
+The drive reports no vendor or product name.	The drive reports no vendor or product name.
+Quick diagnostics:	Quick diagnostics:
+Phase                       Time     Median ms   p99 ms   Worst ms	Phase                       Time     Median ms   p99 ms   Worst ms
+Loop  Read MB/s  Lost sectors  Result	Loop  Read MB/s  Lost sectors  Result
+Pass  Written     Write MB/s  Read MB/s  Lost sectors  Result	Pass  Written     Write MB/s  Read MB/s  Lost sectors  Result
+Kind   QD   IOPS     MB/s   p50 ms  p99 ms  max ms	Kind   QD   IOPS     MB/s   p50 ms  p99 ms  max ms
+Events:	Events:
+Identity changed after reconnecting:	Identity changed after reconnecting:
+Warnings:	Warnings:
+@Finished {0} ({1})	Finished {0} ({1})
+@Drive's own counters (SMART via {0}):	Drive's own counters (SMART via {0}):
+@Temperature {0} C	Temperature {0} C
+@... {0} more in the JSON/HTML report	... {0} more in the JSON/HTML report
+@Random 4K I/O ({0} span):	Random 4K I/O ({0} span):
+@Write: {0} in {1} at {2} MB/s	Write: {0} in {1} at {2} MB/s
+@Read:  {0} in {1} at {2} MB/s	Read:  {0} in {1} at {2} MB/s
+@Write: {0} in {1} at {2} MB/s; slowest I/O {3} ms at {4}	Write: {0} in {1} at {2} MB/s; slowest I/O {3} ms at {4}
+@Read:  {0} in {1} at {2} MB/s; slowest I/O {3} ms at {4}	Read:  {0} in {1} at {2} MB/s; slowest I/O {3} ms at {4}
+@Write: {0} in {1} at {2} MB/s; slowest I/O {3} ms at {4}; {5} stalls over 1 s	Write: {0} in {1} at {2} MB/s; slowest I/O {3} ms at {4}; {5} stalls over 1 s
+@Read:  {0} in {1} at {2} MB/s; slowest I/O {3} ms at {4}; {5} stalls over 1 s	Read:  {0} in {1} at {2} MB/s; slowest I/O {3} ms at {4}; {5} stalls over 1 s
+@Write speed drops from {0} to about {1} MB/s after {2} (possible write-cache limit)	Write speed drops from {0} to about {1} MB/s after {2} (possible write-cache limit)
+@Sectors: {0} OK, {1} lost	Sectors: {0} OK, {1} lost
+@changed (<8 bits) {0}, corrupted {1}, aliased {2}, stale (new data was not stored) {3}, unreadable {4}	changed (<8 bits) {0}, corrupted {1}, aliased {2}, stale (new data was not stored) {3}, unreadable {4}
+@First error at offset {0} ({1}): expected {2}, found {3}	First error at offset {0} ({1}): expected {2}, found {3}
+@Slow read region at {0}: {1} MB/s	Slow read region at {0}: {1} MB/s
+@Verification reads: {0} intact sectors, {1} mismatches (repeated reads included).	Verification reads: {0} intact sectors, {1} mismatches (repeated reads included).
+@Sequential read {0} MB/s (speed only, capacity not checked).	Sequential read {0} MB/s (speed only, capacity not checked).
+@Sequential write {0} MB/s, read {1} MB/s (speed only, capacity not checked).	Sequential write {0} MB/s, read {1} MB/s (speed only, capacity not checked).
+@Sequential read: {0} MB/s over {1} (range {2} MB/s, slowest I/O {3} ms)	Sequential read: {0} MB/s over {1} (range {2} MB/s, slowest I/O {3} ms)
+@Sequential write: {0} MB/s over {1} (range {2} MB/s, slowest I/O {3} ms)	Sequential write: {0} MB/s over {1} (range {2} MB/s, slowest I/O {3} ms)
+Benchmark stopped.	Benchmark stopped.
+@Benchmark failed: {0}	Benchmark failed: {0}
+@Cannot remove benchmark files in {0}: {1}	Cannot remove benchmark files in {0}: {1}
+@{0} of the benchmark data came back wrong: run a full test.	{0} of the benchmark data came back wrong: run a full test.
+@Connected at {0}. The USB link limits transfer speed.	Connected at {0}. The USB link limits transfer speed.
+@Connected at {0}. The USB link limits transfer speed. The drive supports USB 3; try a USB 3 port, cable or reader.	Connected at {0}. The USB link limits transfer speed. The drive supports USB 3; try a USB 3 port, cable or reader.
+@Connected at {0}. The drive supports 10 Gbit/s USB. Use a compatible 10 Gbit/s port and cable for a faster link.	Connected at {0}. The drive supports 10 Gbit/s USB. Use a compatible 10 Gbit/s port and cable for a faster link.
+@Check the serial number: {0}. This alone does not show whether the drive is fake.	Check the serial number: {0}. This alone does not show whether the drive is fake.
+“{0}” is less than 1 MB. Add a unit, like 500M or 8G.	“{0}” is less than 1 MB. Add a unit, like 500M or 8G.
+“{0}” is not a size. Use a number with K, M, G or T, like 8G.	“{0}” is not a size. Use a number with K, M, G or T, like 8G.
+(none)	(none)
+(no name)	(no name)
+(no label)	(no label)
+{0} bytes	{0} bytes
+{0} ({1} bytes)	{0} ({1} bytes)
+{0} free	{0} free
+{0} {1} | {2} | {3} | {4} free of {5}	{0} {1} | {2} | {3} | {4} free of {5}
+{0}, {1}, all partitions	{0}, {1}, all partitions
+{0} card by {1}, made {2}	{0} card by {1}, made {2}
+{0} card by {1} (maker {2}, OEM {3}), {4}, made {5}	{0} card by {1} (maker {2}, OEM {3}), {4}, made {5}
+{0}, release {1}	{0}, release {1}
+, firmware {0}	, firmware {0}
+, max {0} mA	, max {0} mA
+unknown maker	unknown maker
+@{0}, chip maker	{0}, chip maker
+USB {0}:{1} at {2}	USB {0}:{1} at {2}
+Volume on Disk {0}: {1}, {2}, {3} free	Volume on Disk {0}: {1}, {2}, {3} free
+Volume on Disk {0}	Volume on Disk {0}
+Volume on disk	Volume on disk
+Disk {0}: whole disk	Disk {0}: whole disk
+Disk {0}, {1}	Disk {0}, {1}
+Disk {0} · {1}	Disk {0} · {1}
+disk {0} ({1}, {2})	disk {0} ({1}, {2})
+disk {0} {1} ({2}, {3})	disk {0} {1} ({2}, {3})
+Disk {0} · read via {1} · serial {2} · firmware {3}	Disk {0} · read via {1} · serial {2} · firmware {3}
+Read only: {0}	Read only: {0}
+Check the serial number: {0}	Check the serial number: {0}
+Removable	Removable
+Internal	Internal
+Back	Back
+Suggested	Suggested
+all	all
+SMART data	SMART data
+The drive's own counters: errors, temperature, hours, data written	The drive's own counters: errors, temperature, hours, data written
+Writes up to {0} into free space. {1}	Writes up to {0} into free space. {1}
+Writes small blocks inside free space only. {0}	Writes small blocks inside free space only. {0}
+Writes into free space until you pull the drive. {0}	Writes into free space until you pull the drive. {0}
+Writes {0} small files into a test folder.	Writes {0} small files into a test folder.
+, reconnect before checking data	, reconnect before checking data
+{0}: waiting	{0}: waiting
+{0} bad region	{0} bad region
+{0} bad regions	{0} bad regions
+{0} lines	{0} lines
+ACTION: {0}	ACTION: {0}
+Warning: {0}	Warning: {0}
+Identity: {0}	Identity: {0}
+Drive removed.	Drive removed.
+Plug it back in now.	Plug it back in now.
+Unplug the drive now.	Unplug the drive now.
+Plug it back in after a few seconds.	Plug it back in after a few seconds.
+@Plug it back in and mount it again at {0}.	Plug it back in and mount it again at {0}.
+Drive removed. Plug it back in now.	Drive removed. Plug it back in now.
+@Drive removed. Plug it back in and mount it again at {0}.	Drive removed. Plug it back in and mount it again at {0}.
+Unplug the drive now. Plug it back in after a few seconds.	Unplug the drive now. Plug it back in after a few seconds.
+Pull the drive out now.	Pull the drive out now.
+@Pull the drive out now, while it is writing (flush every {0}).	Pull the drive out now, while it is writing (flush every {0}).
+Drive is back.	Drive is back.
+Writing finished before the drive was pulled.	Writing finished before the drive was pulled.
+(not a typical disconnect error; continuing as if unplugged)	(not a typical disconnect error; continuing as if unplugged)
+Cannot start the GUI ({0}).	Cannot start the GUI ({0}).
+Use the command line instead: flashtester --help	Use the command line instead: flashtester --help
+Not authorised: still running without root.	Not authorised: still running without root.
+@The root copy stopped ({0}).	The root copy stopped ({0}).
+@Cannot save: {0}	Cannot save: {0}
+@Cannot save report: {0}	Cannot save report: {0}
+@Cannot open {0}	Cannot open {0}
+@Disk {0} changed since it was selected. Refresh the drive list and select it again.	Disk {0} changed since it was selected. Refresh the drive list and select it again.
+@system disk (holds {0})	system disk (holds {0})
+@cannot identify the system disk ({0}); refusing all disks	cannot identify the system disk ({0}); refusing all disks
+file-backed disk image, whose backing file cannot be checked	file-backed disk image, whose backing file cannot be checked
+Values as the drive's firmware reports them. FlashTester cannot check them, and the firmware of a fake drive can lie.	Values as the drive's firmware reports them. FlashTester cannot check them, and the firmware of a fake drive can lie.
+All counters	All counters
+All counters ({0})	All counters ({0})
+Attribute	Attribute
+Field	Field
+Value	Value
+Worst	Worst
+Threshold	Threshold
+Raw	Raw
+ID	ID
+Names are the usual meanings; vendors reuse numbers for other things. Pre-fail: the drive treats reaching the threshold as imminent failure.	Names are the usual meanings; vendors reuse numbers for other things. Pre-fail: the drive treats reaching the threshold as imminent failure.
+Unreadable sectors waiting for remap	Unreadable sectors waiting for remap
+Errors the drive could not correct	Errors the drive could not correct
+Bad sectors found by the drive's own scan	Bad sectors found by the drive's own scan
+Remapped sectors	Remapped sectors
+Media and data integrity errors	Media and data integrity errors
+Cable / link errors (CRC)	Cable / link errors (CRC)
+Temperature	Temperature
+Powered on	Powered on
+Power cycles	Power cycles
+Unsafe shutdowns	Unsafe shutdowns
+Data written	Data written
+Data read	Data read
+Time above warning temperature	Time above warning temperature
+Time throttled to cool down	Time throttled to cool down
+Sectors the drive could not read; it remaps them on the next write. Above 0 means data was lost there.	Sectors the drive could not read; it remaps them on the next write. Above 0 means data was lost there.
+Reads that failed even after the drive's error correction.	Reads that failed even after the drive's error correction.
+Sectors the drive's background scan could not read.	Sectors the drive's background scan could not read.
+Sectors retired and replaced by spares. A few can be normal; a count that keeps rising is not.	Sectors retired and replaced by spares. A few can be normal; a count that keeps rising is not.
+Errors the NVMe controller could not recover from.	Errors the NVMe controller could not recover from.
+Transfers garbled between the drive and the computer. Points at the cable, port or adapter, not the flash.	Transfers garbled between the drive and the computer. Points at the cable, port or adapter, not the flash.
+The temperature the drive reports now.	The temperature the drive reports now.
+Hours the drive says it has been powered on.	Hours the drive says it has been powered on.
+How often the drive says it was powered up.	How often the drive says it was powered up.
+Times power was cut without the drive being told first.	Times power was cut without the drive being told first.
+Total the drive says it has received from computers.	Total the drive says it has received from computers.
+Total the drive says it has sent to computers.	Total the drive says it has sent to computers.
+Minutes spent above the drive's own warning temperature.	Minutes spent above the drive's own warning temperature.
+Time the drive slowed itself down to cool off.	Time the drive slowed itself down to cool off.
+Scanning	Scanning
+Scanning (read-only)	Scanning (read-only)
+Sequential write	Sequential write
+@Random 4K read QD{0}	Random 4K read QD{0}
+@Random 4K write QD{0}	Random 4K write QD{0}
+@4K random read QD{0}: {1} IOPS ({2} MB/s), p99 {3} ms	4K random read QD{0}: {1} IOPS ({2} MB/s), p99 {3} ms
+@4K random write QD{0}: {1} IOPS ({2} MB/s), p99 {3} ms	4K random write QD{0}: {1} IOPS ({2} MB/s), p99 {3} ms
+Preparing IOPS test file	Preparing IOPS test file
+Creating small files	Creating small files
+Renaming	Renaming
+Deleting	Deleting
+Verifying small files	Verifying small files
+Reading file list	Reading file list
+Creating backup archive	Creating backup archive
+Checking backup archive	Checking backup archive
+Checking backup before restore	Checking backup before restore
+Restoring files	Restoring files
+Checking restored files	Checking restored files
+Restoring disk image	Restoring disk image
+Checking restored disk	Checking restored disk
+Checking image before restore	Checking image before restore
+Saving disk image	Saving disk image
+Checking saved image	Checking saved image
+Creating the partition and file system	Creating the partition and file system
+Capacity probe	Capacity probe
+Capacity probe: writing	Capacity probe: writing
+Capacity probe: reading	Capacity probe: reading
+Allocating free space	Allocating free space
+TRIM and idle	TRIM and idle
+Triage: identity and SMART	Triage: identity and SMART
+Mixed small writes and random 4K	Mixed small writes and random 4K
+Recovery	Recovery
+Final verification	Final verification
+SAT over USB	SAT over USB
+Flash • NAND, SPI NAND, SPI NOR	Flash • NAND, SPI NAND, SPI NOR
+Drive identification. No storage test was run.	Drive identification. No storage test was run.
+Read-only check. No test data was written. Reads cannot confirm usable capacity. Other programs using the drive can affect speed and may respond more slowly during the check.	Read-only check. No test data was written. Reads cannot confirm usable capacity. Other programs using the drive can affect speed and may respond more slowly during the check.
+On a fake drive, probe writes past the real capacity land on existing data. Back up the drive first.	On a fake drive, probe writes past the real capacity land on existing data. Back up the drive first.
+@Not enough free space to test ({0}).	Not enough free space to test ({0}).
+Not enough free space to test (less than 1 MB).	Not enough free space to test (less than 1 MB).
+No test data was checked.	No test data was checked.
+The drive ignores writes: data read back is old or never changed.	The drive ignores writes: data read back is old or never changed.
+Data written earlier changed during the test but read back correctly later.	Data written earlier changed during the test but read back correctly later.
+The test could not finish: the drive failed or disconnected.	The test could not finish: the drive failed or disconnected.
+All data verified, but reads failed at times. The drive or its connection is unreliable.	All data verified, but reads failed at times. The drive or its connection is unreliable.
+The drive disconnected during the test. Try another port, cable or card reader.	The drive disconnected during the test. Try another port, cable or card reader.
+Some reads failed or returned different data on retry. The drive or its connection may be faulty. Try another port, cable or reader.	Some reads failed or returned different data on retry. The drive or its connection may be faulty. Try another port, cable or reader.
+@Fake capacity: only about {0} of the claimed {1} stores data.	Fake capacity: only about {0} of the claimed {1} stores data.
+@Data loss: {0} of {1} came back wrong or unreadable.	Data loss: {0} of {1} came back wrong or unreadable.
+@Cancelled. No errors in the {0} checked so far.	Cancelled. No errors in the {0} checked so far.
+@All {0} read back without errors.	All {0} read back without errors.
+@All {0} written and read back without errors.	All {0} written and read back without errors.
+@Wrote {0} at {1} MB/s, read {2} at {3} MB/s.	Wrote {0} at {1} MB/s, read {2} at {3} MB/s.
+@{0} of {1} checked was lost: {2}.	{0} of {1} checked was lost: {2}.
+Test data deleted.	Test data deleted.
+No matching test files found for cleanup.	No matching test files found for cleanup.
+@Test cleanup did not complete: {0}	Test cleanup did not complete: {0}
+@Test data kept in {0}; check it again later with: flashtester verify {1}	Test data kept in {0}; check it again later with: flashtester verify {1}
+@Test data kept in {0}; remove it with: flashtester clean {1}	Test data kept in {0}; remove it with: flashtester clean {1}
+@Test files kept in {0}	Test files kept in {0}
+@Only {0} of the {1} written is still present: files are missing or truncated.	Only {0} of the {1} written is still present: files are missing or truncated.
+The stored data differs from the test data. It may belong to an earlier run, or the drive may have lost writes.	The stored data differs from the test data. It may belong to an earlier run, or the drive may have lost writes.
+@Cannot update the {0} test record: {1}	Cannot update the {0} test record: {1}
+@Cannot start: {0}	Cannot start: {0}
+@Cannot open: {0}	Cannot open: {0}
+@Cannot open disk {0}: {1}	Cannot open disk {0}: {1}
+@{0} is not an existing folder or drive.	{0} is not an existing folder or drive.
+@After reconnecting: {0}. Testing stopped.	After reconnecting: {0}. Testing stopped.
+@Disk {0} no longer has a usable file system. Recreate one with: {1}	Disk {0} no longer has a usable file system. Recreate one with: {1}
+@Writing {0} with run tag {1}	Writing {0} with run tag {1}
+@Removed {0} old FlashTester files ({1})	Removed {0} old FlashTester files ({1})
+@Pass {0} of {1}	Pass {0} of {1}
+@Pass {0}: {1}	Pass {0}: {1}
+@Pass {0}	Pass {0}
+@Verify loop {0}	Verify loop {0}
+@Spot check at {0}: earlier data intact	Spot check at {0}: earlier data intact
+@Data written earlier was overwritten by later writes (wraparound). The drive is fake: real capacity is about {0} (claimed space was being filled at {1}).	Data written earlier was overwritten by later writes (wraparound). The drive is fake: real capacity is about {0} (claimed space was being filled at {1}).
+@Data written earlier at {0} changed or was lost after writing {1}. The drive is likely fake or failing; real capacity is probably below {2}.	Data written earlier at {0} changed or was lost after writing {1}. The drive is likely fake or failing; real capacity is probably below {2}.
+@Read error at {0}: {1}; locating bad blocks	Read error at {0}: {1}; locating bad blocks
+@Write stopped at {0}: {1}	Write stopped at {0}: {1}
+@Probing {0} positions every {1} (raw, destructive)	Probing {0} positions every {1} (raw, destructive)
+@Probing {0} positions inside {1} of free space	Probing {0} positions inside {1} of free space
+@Random writes are slow on this drive ({0} ms each): probing every {1} instead of every {2}	Random writes are slow on this drive ({0} ms each): probing every {1} instead of every {2}
+@Random writes are slow: probing {0} points every {1} within the remaining budget.	Random writes are slow: probing {0} points every {1} within the remaining budget.
+@Problems found: cannot open the selected disk: {0}	Problems found: cannot open the selected disk: {0}
+@Scan failed: {0}	Scan failed: {0}
+@Probe failed: {0}	Probe failed: {0}
+@Cannot create probe directory: {0}	Cannot create probe directory: {0}
+@Cancelled after {0}.	Cancelled after {0}.
+@{0} could not be read.	{0} could not be read.
+Different data on re-read. Close programs writing to this disk and repeat.	Different data on re-read. Close programs writing to this disk and repeat.
+@Read errors during scan or confirmation of {0}. Check the drive and its connection.	Read errors during scan or confirmation of {0}. Check the drive and its connection.
+@All {0} readable at {1} MB/s.	All {0} readable at {1} MB/s.
+@Slow areas found: {0}. Read speed alone does not identify the cause.	Slow areas found: {0}. Read speed alone does not identify the cause.
+The drive disconnected during the scan.	The drive disconnected during the scan.
+Incomplete scan: untested areas remain.	Incomplete scan: untested areas remain.
+Scan interrupted despite full primary coverage.	Scan interrupted despite full primary coverage.
+No unreadable sectors.	No unreadable sectors.
+Read or confirmation failed. The original errors remain part of this result.	Read or confirmation failed. The original errors remain part of this result.
+@Surface scan: read {0} of {1} at {2} MB/s; slowest read {3} ms at {4}; {5} reads over 1 s.	Surface scan: read {0} of {1} at {2} MB/s; slowest read {3} ms at {4}; {5} reads over 1 s.
+@Primary reads: <10 ms: {0}, 10–49 ms: {1}, 50–249 ms: {2}, >=250 ms: {3}. Identical slow re-reads: {4}.	Primary reads: <10 ms: {0}, 10–49 ms: {1}, 50–249 ms: {2}, >=250 ms: {3}. Identical slow re-reads: {4}.
+@Data changed at byte {0}. Check for concurrent writes.	Data changed at byte {0}. Check for concurrent writes.
+@{0} unreadable in {1} region(s):	{0} unreadable in {1} region(s):
+@Slow region at {0}: {1} MB/s (slowest read {2} ms)	Slow region at {0}: {1} MB/s (slowest read {2} ms)
+@All {0} sampled positions across {1} kept their data. Run a full test to check the space between them.	All {0} sampled positions across {1} kept their data. Run a full test to check the space between them.
+@{0} of {1} sampled positions lost data. The drive or its connection may be faulty.	{0} of {1} sampled positions lost data. The drive or its connection may be faulty.
+The drive did not retain the written data. It may be read-only or faulty.	The drive did not retain the written data. It may be read-only or faulty.
+@Inconclusive: sampled free space reaches only {0} of {1}. Capacity beyond that was not checked. Free up space or use a whole-disk probe, which erases data.	Inconclusive: sampled free space reaches only {0} of {1}. Capacity beyond that was not checked. Free up space or use a whole-disk probe, which erases data.
+@Only {0} positions were tested in free space, so the capacity estimate has limited precision.	Only {0} positions were tested in free space, so the capacity estimate has limited precision.
+@To erase the drive and format the estimated usable space: {0}	To erase the drive and format the estimated usable space: {0}
+@The probe overwrote the partition table. Recreate it with: {0}	The probe overwrote the partition table. Recreate it with: {0}
+@Capacity probe ({0}): {1} positions every {2} across {3} claimed, 2 passes, {4} s.	Capacity probe ({0}): {1} positions every {2} across {3} claimed, 2 passes, {4} s.
+@Capacity probe partial: {0} of {1} points written, {2} read back during the probe; the two-pass probe did not finish.	Capacity probe partial: {0} of {1} points written, {2} read back during the probe; the two-pass probe did not finish.
+@Capacity probe partial: {0} of {1} points written, {2} read back during the probe; the two-pass probe did not finish. The final verification read back every written point.	Capacity probe partial: {0} of {1} points written, {2} read back during the probe; the two-pass probe did not finish. The final verification read back every written point.
+No fault was found in the checked samples. Run a full test to check every byte.	No fault was found in the checked samples. Run a full test to check every byte.
+@All sampled positions retained their data. Sampling interval: {0}. Run a full test to check the space between them.	All sampled positions retained their data. Sampling interval: {0}. Run a full test to check the space between them.
+Aliased data proves fake capacity; a usable-capacity estimate was not established. Run the standalone probe to measure the boundary.	Aliased data proves fake capacity; a usable-capacity estimate was not established. Run the standalone probe to measure the boundary.
+@Only about {0} really stores data ({1}% of the claimed {2}).	Only about {0} really stores data ({1}% of the claimed {2}).
+@Writes past that point wrap around and overwrite the start of the drive (period {0}).	Writes past that point wrap around and overwrite the start of the drive (period {0}).
+@{0} of {1} sampled positions lost data at scattered locations. First failure at {2}. The drive or its connection may be faulty.	{0} of {1} sampled positions lost data at scattered locations. First failure at {2}. The drive or its connection may be faulty.
+No sampled position retained the test data. The drive may be ignoring writes or may be faulty.	No sampled position retained the test data. The drive may be ignoring writes or may be faulty.
+@Random 4K read: {0} IOPS at queue depth 1.	Random 4K read: {0} IOPS at queue depth 1.
+@IOPS test failed: {0}	IOPS test failed: {0}
+Random writes are slow. Programs or an operating system stored here may respond slowly.	Random writes are slow. Programs or an operating system stored here may respond slowly.
+@{0} small files written, renamed, deleted and verified without errors ({1} files/s).	{0} small files written, renamed, deleted and verified without errors ({1} files/s).
+File errors: missing files, incorrect contents, or files left after deletion.	File errors: missing files, incorrect contents, or files left after deletion.
+@Small files: {0} files ({1}) created at {2} files/s	Small files: {0} files ({1}) created at {2} files/s
+@Renamed at {0} files/s, deleted at {1} files/s, verified {2} files at {3} files/s	Renamed at {0} files/s, deleted at {1} files/s, verified {2} files at {3} files/s
+Cancelled: verification incomplete.	Cancelled: verification incomplete.
+File names and contents match. Deleted files and old names are gone.	File names and contents match. Deleted files and old names are gone.
+@Incorrect contents: {0} files. Missing: {1}. Left after deletion or renaming: {2}.	Incorrect contents: {0} files. Missing: {1}. Left after deletion or renaming: {2}.
+Backup completed and checked.	Backup completed and checked.
+Restore completed and checked.	Restore completed and checked.
+@{0} copied and checked using SHA-256.	{0} copied and checked using SHA-256.
+@Backup: {0}	Backup: {0}
+@Restored to: {0}	Restored to: {0}
+@{0} files, {1} folders.	{0} files, {1} folders.
+@Excluded OS-managed folder: {0}	Excluded OS-managed folder: {0}
+File backups preserve contents, folder structure and file modification times. Permissions, ownership, links, alternate streams and other filesystem metadata are not preserved. Use a whole-disk image when these matter. File backups are not filesystem snapshots; close programs using the source.	File backups preserve contents, folder structure and file modification times. Permissions, ownership, links, alternate streams and other filesystem metadata are not preserved. Use a whole-disk image when these matter. File backups are not filesystem snapshots; close programs using the source.
+Keep the .img file and its .img.json manifest together. Image restore copies the original partition layout; it does not expand partitions on a larger disk. Bytes beyond the image are left unchanged.	Keep the .img file and its .img.json manifest together. Image restore copies the original partition layout; it does not expand partitions on a larger disk. Bytes beyond the image are left unchanged.
+An interrupted backup or restore may leave partial output. It is never reported as complete. No existing backup is overwritten.	An interrupted backup or restore may leave partial output. It is never reported as complete. No existing backup is overwritten.
+The destination's parent folder must already exist.	The destination's parent folder must already exist.
+There is not enough free space at the destination.	There is not enough free space at the destination.
+Keep the backup on a different physical disk from the source or restore destination.	Keep the backup on a different physical disk from the source or restore destination.
+@{0} already exists. Choose a new path.	{0} already exists. Choose a new path.
+Choose a new restore folder.	Choose a new restore folder.
+@Choose a .{0} file for this backup mode.	Choose a .{0} file for this backup mode.
+Destination volume changed; stopping.	Destination volume changed; stopping.
+Source files changed during backup. Close programs using the drive and retry.	Source files changed during backup. Close programs using the drive and retry.
+This backup is incomplete or has an unsupported format.	This backup is incomplete or has an unsupported format.
+Image checksum mismatch. Nothing was restored.	Image checksum mismatch. Nothing was restored.
+The image does not fit the destination disk.	The image does not fit the destination disk.
+Restored disk does not match the image.	Restored disk does not match the image.
+The drive disconnected again while checking.	The drive disconnected again while checking.
+Cancelled before the confirmed data was fully checked.	Cancelled before the confirmed data was fully checked.
+@Checking the confirmed data stopped: {0}	Checking the confirmed data stopped: {0}
+After the power cut the file system could not be read.	After the power cut the file system could not be read.
+@{0} that the drive had confirmed as saved was lost when power was cut.	{0} that the drive had confirmed as saved was lost when power was cut.
+Data survived. The drive identity changed after reconnecting.	Data survived. The drive identity changed after reconnecting.
+@Inconclusive: the drive was pulled before the first flush ({0}). Pull it later, or use a smaller --checkpoint.	Inconclusive: the drive was pulled before the first flush ({0}). Pull it later, or use a smaller --checkpoint.
+@All {0} confirmed before the power cut survived.	All {0} confirmed before the power cut survived.
+@Wrote {0} before the power was cut; {1} had been confirmed by a flush.	Wrote {0} before the power was cut; {1} had been confirmed by a flush.
+The drive was unplugged after writing had finished, so no write was interrupted.	The drive was unplugged after writing had finished, so no write was interrupted.
+File system after reconnecting: mounted, test folder readable	File system after reconnecting: mounted, test folder readable
+File system after reconnecting: unreadable	File system after reconnecting: unreadable
+@Confirmed data: {0} intact, {1} lost	Confirmed data: {0} intact, {1} lost
+@Confirmed data: {0} intact, {1} lost - the drive acknowledged writes it had not stored	Confirmed data: {0} intact, {1} lost - the drive acknowledged writes it had not stored
+@Data not yet confirmed as saved: {0} intact, {1} lost. A power cut can lose pending writes.	Data not yet confirmed as saved: {0} intact, {1} lost. A power cut can lose pending writes.
+@Disk {0} now has one {1} partition of {2}.	Disk {0} now has one {1} partition of {2}.
+Formatting stopped because the probe could not establish a usable capacity boundary.	Formatting stopped because the probe could not establish a usable capacity boundary.
+Only the real capacity is partitioned. Don't extend or reformat the partition to the full claimed size.	Only the real capacity is partitioned. Don't extend or reformat the partition to the full claimed size.
+@The start of disk {0} was overwritten. Recreate a file system with: {1}	The start of disk {0} was overwritten. Recreate a file system with: {1}
+blank serial	blank serial
+@serial is one repeated character ({0})	serial is one repeated character ({0})
+@well-known placeholder serial ({0})	well-known placeholder serial ({0})
+@serial is almost all zeros ({0})	serial is almost all zeros ({0})
+Available spare space is below the drive's threshold	Available spare space is below the drive's threshold
+Critical warning: available spare space is below the drive's threshold	Critical warning: available spare space is below the drive's threshold
+Critical warning: temperature is outside the drive's limits	Critical warning: temperature is outside the drive's limits
+Critical warning: the drive reports degraded reliability (media or internal errors)	Critical warning: the drive reports degraded reliability (media or internal errors)
+Critical warning: the drive has put itself into read-only mode	Critical warning: the drive has put itself into read-only mode
+Critical warning: the drive's volatile memory backup has failed	Critical warning: the drive's volatile memory backup has failed
+Critical warning: persistent memory region has become read-only	Critical warning: persistent memory region has become read-only
+@{0} ({1}) is at or below the drive's failure threshold of {2}	{0} ({1}) is at or below the drive's failure threshold of {2}
+The drive returned empty identify data.	The drive returned empty identify data.
+Genuine in the samples tested. No data loss or failure was found; a full test is needed to check every byte.	Genuine in the samples tested. No data loss or failure was found; a full test is needed to check every byte.
+Fake capacity: later writes replaced earlier data or the capacity probe found a failed tail.	Fake capacity: later writes replaced earlier data or the capacity probe found a failed tail.
+Failing: the drive did not retain the written data.	Failing: the drive did not retain the written data.
+Failing: the drive reports a SMART alarm or pending bad sectors.	Failing: the drive reports a SMART alarm or pending bad sectors.
+Problems found: the drive or its connection reported errors.	Problems found: the drive or its connection reported errors.
+Incomplete: the budget ended before all diagnostic checks finished.	Incomplete: the budget ended before all diagnostic checks finished.
+SMART was already reporting failure; only the probe and a small verified sample were run.	SMART was already reporting failure; only the probe and a small verified sample were run.
+Bulk storage only: it freezes reads while writing.	Bulk storage only: it freezes reads while writing.
+The measured speed is at the USB 2 ceiling (about 35-40 MB/s); this port limits speed.	The measured speed is at the USB 2 ceiling (about 35-40 MB/s); this port limits speed.
+Sequential writes are very slow.	Sequential writes are very slow.
+Cache figures may be understated: the drive was not trimmed.	Cache figures may be understated: the drive was not trimmed.
+@The drive stopped responding for {0} s; long pauses like this make copies hang. Only 60 s without an I/O completion aborts the run.	The drive stopped responding for {0} s; long pauses like this make copies hang. Only 60 s without an I/O completion aborts the run.
+@Small writes: preparing {0} at {1}.	Small writes: preparing {0} at {1}.
+@Small writes: idle 4K reads over the first {0}.	Small writes: idle 4K reads over the first {0}.
+Small writes: mixed writes with overlapping reads.	Small writes: mixed writes with overlapping reads.
+@No I/O completed for {0} s; a blocked call overran the limit.	No I/O completed for {0} s; a blocked call overran the limit.
+Sequential write: not measured.	Sequential write: not measured.
+@Sequential write: {0} MB/s before the drop; slowdown near {1}, then {2}.	Sequential write: {0} MB/s before the drop; slowdown near {1}, then {2}.
+@Sequential write: burst speed not measured; slowdown near {0}, then {1}.	Sequential write: burst speed not measured; slowdown near {0}, then {1}.
+@Sequential write: no drop in the first {0}.	Sequential write: no drop in the first {0}.
+@Sequential writes sustained {0} MB/s.	Sequential writes sustained {0} MB/s.
+@Writes in bursts at {0} MB/s with regular pauses; sustained {1} MB/s.	Writes in bursts at {0} MB/s with regular pauses; sustained {1} MB/s.
+@Write speed: {0} MB/s.	Write speed: {0} MB/s.
+Heat, power or controller/garbage-collection slowdown is suspected; this is not a cache-size measurement.	Heat, power or controller/garbage-collection slowdown is suspected; this is not a cache-size measurement.
+@Estimated fast stretch: {0}. Reads stayed fast: the write cache is a likely cause, not proven.	Estimated fast stretch: {0}. Reads stayed fast: the write cache is a likely cause, not proven.
+No pre-drop read baseline was available; the cause of the write slowdown is unconfirmed.	No pre-drop read baseline was available; the cause of the write slowdown is unconfirmed.
+No distinct write-cache stretch was seen; the write cache may not have recovered since earlier writes.	No distinct write-cache stretch was seen; the write cache may not have recovered since earlier writes.
+All cache figures may be understated: the drive was not trimmed.	All cache figures may be understated: the drive was not trimmed.
+Cache recovery: not measured because no drop was seen.	Cache recovery: not measured because no drop was seen.
+Cache recovery: insufficient time or unused space within the write cap.	Cache recovery: insufficient time or unused space within the write cap.
+Thermal recovery: read speed returned after idle; heat is a hypothesis, not proof.	Thermal recovery: read speed returned after idle; heat is a hypothesis, not proof.
+Thermal recovery: read speed did not recover within the available budget; no recovery writes were made.	Thermal recovery: read speed did not recover within the available budget; no recovery writes were made.
+@Fast writes fully recover within {0} s idle ({1} at {2} MB/s).	Fast writes fully recover within {0} s idle ({1} at {2} MB/s).
+@After {0} s idle, no fast writes came back.	After {0} s idle, no fast writes came back.
+@After {0} s idle, at least {1} was fast again at {2} MB/s (attempt capped).	After {0} s idle, at least {1} was fast again at {2} MB/s (attempt capped).
+@After {0} s idle, {1} was fast again at {2} MB/s.	After {0} s idle, {1} was fast again at {2} MB/s.
+Sequential read: not measured.	Sequential read: not measured.
+@Sequential read: {0} MB/s, verified.	Sequential read: {0} MB/s, verified.
+Mixed small writes: not measured.	Mixed small writes: not measured.
+@Mixed small writes: {0} MB/s; read back and verified. Cache state: likely full.	Mixed small writes: {0} MB/s; read back and verified. Cache state: likely full.
+@Mixed small writes: {0} MB/s; read back and verified. Cache state: not confirmed full.	Mixed small writes: {0} MB/s; read back and verified. Cache state: not confirmed full.
+@Mixed small writes: {0} MB/s; read-back incomplete. Cache state: likely full.	Mixed small writes: {0} MB/s; read-back incomplete. Cache state: likely full.
+@Mixed small writes: {0} MB/s; read-back incomplete. Cache state: not confirmed full.	Mixed small writes: {0} MB/s; read-back incomplete. Cache state: not confirmed full.
+@Mixed small writes were snappy (median {0} ms, p99 {1} ms).	Mixed small writes were snappy (median {0} ms, p99 {1} ms).
+@Mixed small writes were consistently slow (median {0} ms, p99 {1} ms).	Mixed small writes were consistently slow (median {0} ms, p99 {1} ms).
+@The worst small write took {0} s: copying a folder of small files may feel like it hangs (median {1} ms, p99 {2} ms).	The worst small write took {0} s: copying a folder of small files may feel like it hangs (median {1} ms, p99 {2} ms).
+@Random 4K read: {0} IOPS ({1} MB/s), best measured QD{2}.	Random 4K read: {0} IOPS ({1} MB/s), best measured QD{2}.
+@Random 4K write: {0} IOPS ({1} MB/s), best measured QD{2}.	Random 4K write: {0} IOPS ({1} MB/s), best measured QD{2}.
+Reads during writes: not measured.	Reads during writes: not measured.
+@Reads during writes: bulk storage only: it freezes reads while writing (idle median {0} ms; loaded p99 {1} ms, worst {2} ms).	Reads during writes: bulk storage only: it freezes reads while writing (idle median {0} ms; loaded p99 {1} ms, worst {2} ms).
+@Reads during writes: fine as a system/app drive in this sample (idle median {0} ms; loaded p99 {1} ms, worst {2} ms).	Reads during writes: fine as a system/app drive in this sample (idle median {0} ms; loaded p99 {1} ms, worst {2} ms).
+@TRIM: not attempted. Run time: {0} of {1} allowed.	TRIM: not attempted. Run time: {0} of {1} allowed.
+@TRIM: {0}. Run time: {1} of {2} allowed.	TRIM: {0}. Run time: {1} of {2} allowed.
+@Stall: {0} at {1}, {2} s into the run, blocked {3} s	Stall: {0} at {1}, {2} s into the run, blocked {3} s
+@Stall: {0} at {1}, {2} s into the run, blocked {3} s; read-back was fast and correct	Stall: {0} at {1}, {2} s into the run, blocked {3} s; read-back was fast and correct
+@disk {0} not found	disk {0} not found
+@Disk {0} ({1}) is protected: {2}. This operation is not allowed.	Disk {0} ({1}) is protected: {2}. This operation is not allowed.
+{0} is on disk {1} which is protected: {2}. This operation is not allowed.	{0} is on disk {1} which is protected: {2}. This operation is not allowed.
+@cannot identify the system disk ({0}); refusing	cannot identify the system disk ({0}); refusing
+Read CID	Read CID
+Select Whole disk to read CID information.	Select Whole disk to read CID information.
+The Linux kernel did not expose a CID for this card.	The Linux kernel did not expose a CID for this card.
+The driver returned an invalid response to the SD/MMC identification query.	The driver returned an invalid response to the SD/MMC identification query.
+Check SD or MMC identification without writing to the card.	Check SD or MMC identification without writing to the card.
+Checking card identification…	Checking card identification…
+Decode an SD CID from hex	Decode an SD CID from hex
+Paste 32 hex digits from an external reader. This does not read or identify the selected device.	Paste 32 hex digits from an external reader. This does not read or identify the selected device.
+Decode CID	Decode CID
+This connection does not expose a native SD/MMC interface. USB readers normally do not expose CID.	This connection does not expose a native SD/MMC interface. USB readers normally do not expose CID.
+Card identification is not available on this operating system.	Card identification is not available on this operating system.
+The card changed or was removed. Refresh the list and try again.	The card changed or was removed. Refresh the list and try again.
+Windows did not expose a usable SD/MMC volume for this card.	Windows did not expose a usable SD/MMC volume for this card.
+The driver does not expose card identification through the supported interface.	The driver does not expose card identification through the supported interface.
+The driver did not confirm the expected SD/MMC connection.	The driver did not confirm the expected SD/MMC connection.
+Windows provides only identification fields here, not the full CID register.	Windows provides only identification fields here, not the full CID register.
+The driver denied access to card identification.	The driver denied access to card identification.
+The data are invalid or the CID checksum and end bit could not be verified.	The data are invalid or the CID checksum and end bit could not be verified.
+Card identification failed (system code {0}).	Card identification failed (system code {0}).
+Card identification failed.	Card identification failed.
+Pasted by user	Pasted by user
+Windows PnP (native SD)	Windows PnP (native SD)
+Linux sysfs (kernel)	Linux sysfs (kernel)
+CID source: {0}	CID source: {0}
+Full CID	Full CID
+CID bytes (unverified)	CID bytes (unverified)
+MID	MID
+Card maker	Card maker
+Card product	Card product
+Manufacture date	Manufacture date
+Untested	Untested
+Slightly changed	Slightly changed
+Old data	Old data
+Aliased	Aliased
+Corrupted	Corrupted
+Unreadable	Unreadable
+Read, contents not verified	Read, contents not verified
+Written, not yet verified	Written, not yet verified
+Old data (write ignored)	Old data (write ignored)
+Aliased (wraparound)	Aliased (wraparound)
+{0} cells, {1} per cell	{0} cells, {1} per cell
+Read {0} MB/s, write {1} MB/s	Read {0} MB/s, write {1} MB/s
+Read {0} MB/s	Read {0} MB/s
+Write {0} MB/s	Write {0} MB/s
+stores data	stores data
+claimed	claimed
+Every probed position kept its data.	Every probed position kept its data.
+{0} % of the claimed size is real. Data written beyond {1} is lost or lands on earlier data (orange in the map).	{0} % of the claimed size is real. Data written beyond {1} is lost or lands on earlier data (orange in the map).

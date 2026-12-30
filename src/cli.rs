@@ -89,6 +89,9 @@ enum Cmd {
     /// Start the GUI (the default without arguments; on Linux and FreeBSD it needs an X11 or XWayland desktop).
     #[cfg(any(windows, target_os = "linux", target_os = "freebsd"))]
     Gui {
+        /// Override the GUI language for this launch only.
+        #[arg(long, value_enum)]
+        language: Option<crate::l10n::Locale>,
         /// X display and cookie file for the root copy the GUI starts through pkexec,
         /// which clears the environment.
         #[arg(long, hide = true)]
@@ -108,6 +111,8 @@ enum Cmd {
     Smart(TargetArg),
     /// Look up four or six NAND ID bytes offline; returns all matching parts.
     FlashId { id: String },
+    /// Offline Flash lookup by exact model or ID. Use NOTICE for data licenses.
+    Catalog { query: String },
     /// List the recovered layouts supported by offline identity decoding.
     FlashLayouts,
     /// Decode a saved binary reply offline. Does not query or open a drive.
@@ -676,7 +681,7 @@ pub fn main() -> i32 {
     let cli = Cli::parse();
     match &cli.cmd {
         #[cfg(any(windows, target_os = "linux", target_os = "freebsd"))]
-        Cmd::Gui { display, xauthority } => {
+        Cmd::Gui { language, display, xauthority } => {
             // SAFETY: no other threads exist yet.
             unsafe {
                 if let Some(d) = display {
@@ -686,7 +691,7 @@ pub fn main() -> i32 {
                     std::env::set_var("XAUTHORITY", x);
                 }
             }
-            return crate::gui::run();
+            return crate::gui::run_with_language(*language);
         }
         #[cfg(any(target_os = "linux", target_os = "freebsd"))]
         Cmd::WriteNewFile { path } => {
@@ -715,6 +720,12 @@ pub fn main() -> i32 {
                     emit(&report, &cli)
                 },
             };
+        },
+        Cmd::Catalog { query } => {
+            let (summary,details) = if query == "NOTICE" { ("USBTester PL".to_string(),crate::catalog::NOTICE.to_string()) } else { crate::catalog::search(query) };
+            if cli.json { println!("{}",serde_json::json!({"summary":summary,"details":details})); }
+            else { println!("{summary}\n{details}"); }
+            return 0;
         },
         Cmd::FlashLayouts => {
             let rows: Vec<_> = crate::flash::profiles().iter().map(|p| serde_json::json!({"layout": p.key, "family": p.family})).collect();
@@ -815,6 +826,24 @@ mod tests {
     #[test]
     fn cli_definition_is_valid() {
         Cli::command().debug_assert();
+    }
+
+    #[cfg(any(windows, target_os = "linux", target_os = "freebsd"))]
+    #[test]
+    fn gui_language_accepts_only_supported_codes_with_existing_display_options() {
+        use super::{Cmd, Parser};
+        use crate::l10n::Locale;
+        for (code, locale) in [("pl", Locale::Pl), ("en", Locale::En)] {
+            let args = ["ft", "gui", "--display", ":5", "--xauthority", "/path with spaces/.Xauthority", "--language", code];
+            let cli = Cli::try_parse_from(args).unwrap();
+            assert!(matches!(cli.cmd, Cmd::Gui { language: Some(l), display: Some(d), xauthority: Some(x) }
+                if l == locale && d == ":5" && x == std::path::Path::new("/path with spaces/.Xauthority")));
+        }
+        for bad in ["de", "PL", "", "en; echo bad", "pl --display :6"] {
+            assert!(Cli::try_parse_from(["ft", "gui", "--language", bad]).is_err());
+        }
+        assert!(matches!(Cli::try_parse_from(["ft", "gui"]).unwrap().cmd, Cmd::Gui { language: None, .. }));
+        assert!(Cli::try_parse_from(["ft", "list", "--language", "pl"]).is_err());
     }
 
     #[test]

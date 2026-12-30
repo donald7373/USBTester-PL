@@ -571,12 +571,12 @@ impl FreeSpaceDev {
         ctx.phase("Allocating free space", left);
         let total = left;
         while left >= unit {
+            if ctx.cancelled() { return Err(io::Error::new(io::ErrorKind::Interrupted, "cancelled")); }
             // FAT caps files at 4 GiB; elsewhere big files keep the number of open handles low.
             let fat = vol.fs.to_ascii_lowercase().contains("fat") && !vol.fs.eq_ignore_ascii_case("exfat");
             let len = left.min(if fat { GIB } else { 32 * GIB });
             let p = dir.join(format!("probe{:05}.ftp", d.files.len() + 1));
             crate::dev::no_link(&p)?;
-            let _ = std::fs::remove_file(&p);
             let f = direct(OpenOptions::new().read(true).write(true).create_new(true), true).open(&p).map_err(|e| ctx_err("create probe file", e))?;
             if platform::fs_id(&f)? != want_fs {
                 return Err(io::Error::other(format!("{} is not on the drive under test", p.display())));
