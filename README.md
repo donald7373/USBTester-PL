@@ -26,3 +26,37 @@ Test małych plików, IOPS oraz sonda wolnego miejsca tworzą oddzielne katalogi
 
 ## Budowanie i sprawdzanie
 Rust stable, Cargo i narzędzia kompilacyjne Windows: `cargo test --locked`, `cargo build --release --locked`. Wynik: `target/release/flashtester.exe`. Testy symulacyjne i Wine nie zastępują prób z fizycznym nośnikiem na Windows 11. Nie używaj skryptów testowych VHD na rzeczywistych dyskach.
+
+---
+
+# English
+
+USBTester PL 0.4.8 is an independent, portable Windows 11 x64 adaptation of [FlashTester 0.4.1](https://github.com/Dissimilis/FlashTester/tree/206380abd9e96346afa4cf42c850417ebde5fa1e), licensed under MIT (see `LICENSE`). The main interface and benchmark chart can be switched between Polish and English. Some raw driver diagnostics, CLI output, and exported reports retain their original format. [`UPSTREAM.md`](UPSTREAM.md) describes the base project.
+
+## Getting started
+
+Download `USBTester-PL-0.4.8-win64.exe` from [Releases](https://github.com/donald7373/USBTester-PL/releases/tag/v0.4.8). It is a single unsigned executable; no installer is needed. The GUI requires OpenGL. Run it from a local computer drive. Back up important files before testing.
+
+- **Controller and NAND:** Select a physical drive. VID/PID and model strings are clues, not proof of the controller or NAND chip. The offline catalogue can match detected model text or a manually supplied Flash ID. Manual IDs are not saved to reports. The app does not issue vendor service commands to read the flash chip directly.
+- **Thorough scan:** This administrator-level scan reads the physical disk and does not write to it. Leave the size field empty to scan the available range rounded down to 4 KiB. Short or failed reads are retried with smaller blocks. Main reads taking at least 250 ms are compared with a second read; close applications that may modify the disk. JSON reports include latency distribution and the first difference in each changed block. Scan speed excludes comparison time. A read scan does not verify capacity.
+- **Capacity verification:** Select a volume and run the file-based test on an empty drive. A counterfeit controller may overwrite existing files even when the test writes only to free space. **Diagnostics marked ERASES**, formatting, and raw write tests destroy data and partitions.
+
+## SD cards and CID
+
+Select the card as **Whole disk**, not by drive letter, and choose **Read CID**. On Windows, the app checks for a native SD/MMC connection. For a compatible SD card it may show the MID, OEM/application ID, and product name provided by Windows. This is **not a read of the complete CID register**. The app does not send experimental card commands or issue them through USB readers.
+
+**Decode an SD CID from hex** accepts 32 hexadecimal digits obtained with an external reader and checks CRC7 and the end bit. It can decode fields such as the serial number and manufacture date, but it does not associate pasted data with the selected card. Manual eMMC CID decoding is not supported. On Linux, the app can read the kernel-cached 16-byte CID from sysfs for a native SD/MMC card when the kernel exposes it.
+
+## Data safety
+
+Small-file, IOPS, and free-space probe runs use separate per-run folders. The `clean` command validates the manifest, filenames, sizes, and first sectors of full-test files before deleting them. If data are damaged or unrecognized files are present, cleanup may be refused. Back up the data and move unrecognized files outside the `FlashTester` folder before retrying. Folders left by older versions are not automatically deleted. These safeguards cannot prevent a faulty or counterfeit controller from overwriting data.
+
+## Flash speed benchmark
+
+Choose **Flash speed** on a volume (file-based reads and writes in free space), or **Read speed** on a physical disk (read-only; administrator rights required). Select a 256 MiB, 1 GiB, 4 GiB, or 16 GiB sample, or enter a custom size. Available free space may limit the actual range. The X-axis shows position in the sample and the Y-axis shows MB/s. Green is read; blue is write. Results cover the whole I/O path, including the controller and interface, and do not establish the true capacity or NAND cell type. Use the **PL** and **EN** buttons on the top bar to switch languages without restarting; the preference is stored in the user profile, not on the tested USB drive.
+
+Flash catalogue attribution and licence terms are in [`src/flash-data/NOTICE.txt`](src/flash-data/NOTICE.txt). The bundled notice can also be displayed with `USBTester-PL-0.4.8-win64.exe catalog NOTICE`.
+
+## Build and verification
+
+Use stable Rust, Cargo, and Windows build tools: `cargo test --locked` and `cargo build --release --locked`. The output is `target/release/flashtester.exe`. Simulation and Wine tests do not replace testing with physical storage on Windows 11. Do not run VHD test scripts against real disks.
