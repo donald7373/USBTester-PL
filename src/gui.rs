@@ -313,7 +313,8 @@ mod operation_tests {
         g.select(Sel::Disk("sd-fixture".into()));
         let ctx = egui::Context::default();
         super::k::style(&ctx);
-        let out = ctx.run_ui(egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO,vec2(460.,420.))), ..Default::default() }, |ui| { g.target_card(ui, true); });
+        let mut out = ctx.run_ui(egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO,vec2(460.,420.))), ..Default::default() }, |ui| { g.target_card(ui, true); });
+        out.textures_delta.clear();
         assert!(out.shapes.iter().any(|s| matches!(&s.shape, egui::Shape::Text(t) if t.galley.job.text == "Odczytaj CID" && s.clip_rect.contains_rect(t.visual_bounding_rect()))));
     }
 

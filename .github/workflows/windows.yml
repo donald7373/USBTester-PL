@@ -1,0 +1,37 @@
+name: Windows build
+
+"on":
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    name: Test and build Windows x64
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Run test suite
+        run: cargo test --locked
+
+      - name: Build release executable
+        run: cargo build --release --locked --bin flashtester
+
+      - name: Upload unsigned executable
+        uses: actions/upload-artifact@v7
+        with:
+          name: USBTester-PL-${{ github.ref_name }}-win64-unsigned
+          path: target/release/flashtester.exe
+          if-no-files-found: error
+          retention-days: 30
